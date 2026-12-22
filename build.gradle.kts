@@ -1,3 +1,6 @@
+import org.gradle.api.file.FileTreeElement
+import org.gradle.api.specs.Spec
+
 // Script commun à chaque nœud Stonecutter (versions/<mc>/). Les différences de version sont dans la table NODES.
 // Patron repris de Kaldrith (build.gradle.kts), adapté à Soulgrave (un seul jeu de sources « main », pas de split client).
 plugins {
@@ -29,11 +32,16 @@ base {
 }
 
 // Surcharges de ressources propres au nœud : versions/<mc>/src/main/resources (voir docs/MULTIVERSION.md).
-// Le chemin est relatif au dossier du nœud (versions/<mc>/). Ajouté au sourceSet main seulement s'il existe.
+// Le chemin est relatif au dossier du nœud (versions/<mc>/). L'overlay n'est PAS un srcDir du sourceSet : il est ajouté
+// par « from » dans processResources (voir plus bas), après la base, pour que ses fichiers remplacent ceux de la base.
 val overlayRoot = file("src/main/resources")
-if (overlayRoot.isDirectory) {
-	sourceSets["main"].resources.srcDir(overlayRoot)
-}
+// Chemins (relatifs, avec « / ») de l'overlay, calculés à la configuration.
+val overlayPaths: Set<String> =
+	if (overlayRoot.isDirectory) {
+		overlayRoot.walkTopDown().filter { it.isFile }.map { it.relativeTo(overlayRoot).invariantSeparatorsPath }.toSet()
+	} else {
+		emptySet()
+	}
 
 repositories {
 	// Aucune dépendance tierce à l'exécution : Soulgrave n'utilise que Fabric API.
@@ -130,22 +138,18 @@ val resourceProps = mapOf(
 val baseExcludePrefixes: List<String> =
 	if (stonecutter.eval(stonecutter.current.version, "<1.21.4")) listOf("assets/soulgrave/items/") else emptyList()
 
+// Base : on écarte les chemins que l'overlay redéfinit et les préfixes exclus pour ce nœud.
+sourceSets["main"].resources.exclude(Spec<FileTreeElement> { el ->
+	val rel = el.relativePath.pathString
+	rel in overlayPaths || baseExcludePrefixes.any { rel.startsWith(it) }
+})
+
 tasks.named<ProcessResources>("processResources") {
 	inputs.properties(resourceProps)
-	// Un fichier de même chemin dans l'overlay du nœud REMPLACE celui de la base : on écarte la copie de la base.
-	val overlayPaths by lazy {
-		if (overlayRoot.isDirectory) {
-			overlayRoot.walkTopDown().filter { it.isFile }.map { it.relativeTo(overlayRoot).invariantSeparatorsPath }.toSet()
-		} else {
-			emptySet()
-		}
-	}
-	eachFile {
-		val rel = relativePath.pathString
-		if (!file.startsWith(overlayRoot) && (rel in overlayPaths || baseExcludePrefixes.any { rel.startsWith(it) })) {
-			exclude()
-		}
-	}
+	// Filet de sécurité : un doublon restant ne fait plus échouer le build (le premier gagne ; la base n'a plus ces chemins).
+	duplicatesStrategy = DuplicatesStrategy.INCLUDE
+	// Overlay du nœud, après la base (expand/filtres ci-dessous s'appliquent aussi à lui).
+	from(overlayRoot)
 	filesMatching("fabric.mod.json") {
 		expand(resourceProps)
 	}
