@@ -50,11 +50,8 @@ loom {
 		}
 	}
 
-	runs {
-		// un dossier de lancement par version : les mondes de test ne se mélangent pas
-		named("client") { runDir("../../run/${node.minecraft}") }
-		named("server") { runDir("../../run/${node.minecraft}-server") }
-	}
+	// (dossiers de lancement par version retirés : runDir(String) est déprécié et bloquait la compilation du script ;
+	// chaque nœud utilise son dossier run/ par défaut, qui est déjà distinct par nœud)
 }
 
 // GameTests (Fabric API) : nœuds 26.x seulement (jeu non obfusqué). Désactivés sur 1.21.x : l'API de test de
@@ -155,7 +152,7 @@ tasks.named<ProcessResources>("processResources") {
 	filesMatching("*.mixins.json") {
 		expand(resourceProps)
 		// compatibilityLevel suit la version de Java du nœud (le fichier source dit JAVA_25 ; un futur « JAVA_${java} » marche aussi)
-		filter(Transformer<String, String> { it.replace("\"JAVA_25\"", "\"JAVA_${node.java}\"") })
+		filter(Transformer<String?, String> { it!!.replace("\"JAVA_25\"", "\"JAVA_${node.java}\"") })
 	}
 }
 
@@ -163,8 +160,8 @@ tasks.named<ProcessResources>("processResources") {
 tasks.withType<ProcessResources>().matching { it.name == "processGametestResources" }.configureEach {
 	inputs.property("gametestMinecraft", node.compat)
 	filesMatching("fabric.mod.json") {
-		filter(Transformer<String, String> {
-			Regex("(\"minecraft\"\\s*:\\s*)\"[^\"]*\"").replace(it, "$1\"${node.compat}\"")
+		filter(Transformer<String?, String> {
+			Regex("(\"minecraft\"\\s*:\\s*)\"[^\"]*\"").replace(it!!, "$1\"${node.compat}\"")
 		})
 	}
 }
