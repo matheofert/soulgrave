@@ -1,11 +1,11 @@
 package fr.matheo.soulgrave.network;
 
+import fr.matheo.soulgrave.compat.Network;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -19,11 +19,8 @@ public record GravePreviewPayload(UUID graveId, String ownerName, int totalStack
         implements CustomPacketPayload {
     public static final int MAX_STACKS = 120;
 
-    // API À VÉRIFIER : Identifier.fromNamespaceAndPath
-    public static final Type<GravePreviewPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("soulgrave", "grave_preview"));
+    public static final Type<GravePreviewPayload> TYPE = Network.type("grave_preview");
 
-    // API À VÉRIFIER : ItemStack.OPTIONAL_LIST_STREAM_CODEC (liste de piles, vides autorisées)
     public static final StreamCodec<RegistryFriendlyByteBuf, GravePreviewPayload> CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC, GravePreviewPayload::graveId,
             ByteBufCodecs.STRING_UTF8, GravePreviewPayload::ownerName,

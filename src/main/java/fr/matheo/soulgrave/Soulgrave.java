@@ -10,7 +10,6 @@ import fr.matheo.soulgrave.death.DeathHandler;
 import fr.matheo.soulgrave.network.ModNetwork;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.resources.Identifier;
 
 /** Point d'entrée commun (client et serveur dédié). */
 public final class Soulgrave implements ModInitializer {
@@ -27,10 +26,5 @@ public final class Soulgrave implements ModInitializer {
         ModCommands.register();
         GraveInteractions.register();
         LOGGER.info("Soulgrave prêt.");
-    }
-
-    /** Identifiant dans l'espace de noms du mod. */
-    public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }

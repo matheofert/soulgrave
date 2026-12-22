@@ -2,6 +2,9 @@ package fr.matheo.soulgrave.item;
 
 import java.util.Optional;
 
+import fr.matheo.soulgrave.compat.Ids;
+import fr.matheo.soulgrave.compat.ModItem;
+import fr.matheo.soulgrave.compat.Players;
 import fr.matheo.soulgrave.death.data.DeathPoint;
 import fr.matheo.soulgrave.death.data.DeathPointsData;
 import net.minecraft.core.GlobalPos;
@@ -12,9 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.level.Level;
@@ -28,7 +29,7 @@ import net.minecraft.world.level.Level;
  * Lot D : fournir {@code assets/soulgrave/items/death_compass.json} basé sur le modèle de l'item vanilla compass
  * (range_dispatch sur la propriété {@code compass} avec {@code target: lodestone}).
  */
-public class DeathCompassItem extends Item {
+public class DeathCompassItem extends ModItem {
 
     /** Intervalle de mise à jour (ticks) : 1 s, suffisant et peu coûteux. */
     private static final int UPDATE_INTERVAL = 20;
@@ -37,9 +38,9 @@ public class DeathCompassItem extends Item {
         super(properties);
     }
 
-    /** Mise à jour périodique de la cible (signature 1.21.5+ : voir API_A_VERIFIER). */
+    /** Mise à jour périodique de la cible. */
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, EquipmentSlot slot) {
+    protected void onServerInventoryTick(ItemStack stack, ServerLevel level, Entity owner) {
         if (!(owner instanceof ServerPlayer player) || level.getGameTime() % UPDATE_INTERVAL != 0) {
             return;
         }
@@ -53,7 +54,7 @@ public class DeathCompassItem extends Item {
 
     /** Clic droit : affiche les coordonnées de la dernière tombe (utile hors de sa dimension). */
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    protected InteractionResult onUse(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
@@ -62,9 +63,9 @@ public class DeathCompassItem extends Item {
             if (target.isPresent()) {
                 var p = target.get().pos();
                 sp.sendSystemMessage(Component.translatable("message.soulgrave.compass.target",
-                        p.getX(), p.getY(), p.getZ(), target.get().dimension().identifier().toString()));
+                        p.getX(), p.getY(), p.getZ(), Ids.name(target.get().dimension())));
             } else {
-                sp.sendOverlayMessage(Component.translatable("message.soulgrave.compass.none"));
+                Players.overlay(sp, Component.translatable("message.soulgrave.compass.none"));
             }
         }
         return InteractionResult.SUCCESS;

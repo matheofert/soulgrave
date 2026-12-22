@@ -1,10 +1,11 @@
 package fr.matheo.soulgrave.item;
 
+import fr.matheo.soulgrave.compat.ModItem;
+import fr.matheo.soulgrave.compat.Players;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
 /**
@@ -13,16 +14,16 @@ import net.minecraft.world.level.Level;
  * à l'ouverture effective. Un clic droit dans le vide affiche seulement si la clé est active.
  * Obtention : butin / craft configurable (data, lot D) — aucune recette codée en dur ici.
  */
-public class MasterKeyItem extends Item {
+public class MasterKeyItem extends ModItem {
 
     public MasterKeyItem(Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    protected InteractionResult onUse(Level level, Player player, InteractionHand hand) {
         if (!level.isClientSide()) {
-            player.sendOverlayMessage(Component.translatable(ItemConfig.masterKeyEnabled()
+            Players.overlay(player, Component.translatable(ItemConfig.masterKeyEnabled()
                     ? "message.soulgrave.master_key.active" : "message.soulgrave.master_key.disabled"));
         }
         return InteractionResult.SUCCESS;

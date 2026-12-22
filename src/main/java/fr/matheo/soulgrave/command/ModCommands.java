@@ -3,6 +3,8 @@ package fr.matheo.soulgrave.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import fr.matheo.soulgrave.compat.Ids;
+import fr.matheo.soulgrave.compat.Players;
 import fr.matheo.soulgrave.config.GraveLevels;
 import fr.matheo.soulgrave.config.SoulgraveConfig;
 import fr.matheo.soulgrave.death.data.DeathPoint;
@@ -50,8 +52,7 @@ public final class ModCommands {
                 .then(Commands.literal("liste").executes(ModCommands::listSelf))
                 .then(Commands.literal("retour").executes(ModCommands::backSelf))
                 .then(Commands.literal("admin")
-                        // API À VÉRIFIER : Commands.hasPermission(LEVEL_GAMEMASTERS) (1.21.11+) ; ancienne forme : src -> src.hasPermission(2)
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Players.operatorCommand())
                         .then(Commands.literal("liste")
                                 .then(Commands.argument("joueur", EntityArgument.player()).executes(ModCommands::adminList)))
                         .then(Commands.literal("niveau")
@@ -164,7 +165,6 @@ public final class ModCommands {
 
     /** Nom lisible d'une dimension (identifiant brut, p. ex. minecraft:overworld). */
     static String dimName(ResourceKey<Level> key) {
-        // API À VÉRIFIER : ResourceKey#identifier() (anciennement location())
-        return key.identifier().toString();
+        return Ids.name(key);
     }
 }

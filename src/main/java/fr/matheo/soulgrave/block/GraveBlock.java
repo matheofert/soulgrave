@@ -1,8 +1,12 @@
 package fr.matheo.soulgrave.block;
 
+//? if <26.3 {
 import com.mojang.serialization.MapCodec;
-import org.jetbrains.annotations.Nullable;
+//?}
 
+import fr.matheo.soulgrave.compat.Ids;
+import fr.matheo.soulgrave.compat.Players;
+import fr.matheo.soulgrave.compat.StoredBlock;
 import fr.matheo.soulgrave.config.GraveLevels;
 import fr.matheo.soulgrave.death.GraveRecovery;
 import fr.matheo.soulgrave.death.GraveRules;
@@ -13,18 +17,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+//? if <26.3 {
 import net.minecraft.world.level.block.BaseEntityBlock;
+//?}
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,18 +38,23 @@ import net.minecraft.world.phys.BlockHitResult;
  * Bloc de tombe. Incassable à la main, insensible aux explosions et aux pistons (propriétés définies dans
  * {@code ModRegistries}). Clic droit : récupérer. Accroupi + clic droit : aperçu ({@link GraveInteractions}).
  */
-public class GraveBlock extends BaseEntityBlock {
+public class GraveBlock extends StoredBlock {
+    // Les codecs de blocs ont été supprimés en 26.3.
+    //? if <26.3 {
     public static final MapCodec<GraveBlock> CODEC = simpleCodec(GraveBlock::new);
+    //?}
 
     public GraveBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(GraveLevelProperty.LEVEL, GraveLevelProperty.MIN));
     }
 
+    //? if <26.3 {
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
     }
+    //?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -54,7 +62,7 @@ public class GraveBlock extends BaseEntityBlock {
     }
 
     @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new GraveBlockEntity(pos, state);
     }
 
@@ -62,16 +70,12 @@ public class GraveBlock extends BaseEntityBlock {
 
     /** Une clé vierge tenue par le propriétaire se grave au lieu d'ouvrir : on laisse agir l'objet. */
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-                                          Player player, InteractionHand hand, BlockHitResult hit) {
+    protected boolean letItemAct(ItemStack stack, Level level, BlockPos pos, Player player) {
         KeyBinding binding = stack.get(KeyBinding.TYPE);
         // Clé non encore gravée (vierge OU déjà liée au joueur par un clic dans le vide) : l'objet la grave.
-        if (binding != null && binding.graveId().isEmpty()
+        return binding != null && binding.graveId().isEmpty()
                 && level.getBlockEntity(pos) instanceof GraveBlockEntity grave
-                && !level.isClientSide() && grave.owner().equals(player.getUUID())) {
-            return InteractionResult.PASS;
-        }
-        return InteractionResult.TRY_WITH_EMPTY_HAND;
+                && !level.isClientSide() && grave.owner().equals(player.getUUID());
     }
 
     @Override
@@ -91,7 +95,7 @@ public class GraveBlock extends BaseEntityBlock {
         }
         if (grave.isEmptied()) {
             // Tombe décorative ou reste d'une récupération interrompue.
-            player.sendOverlayMessage(Component.translatable("message.soulgrave.grave_empty"));
+            Players.overlay(player, Component.translatable("message.soulgrave.grave_empty"));
             GraveRecovery.remove(level, pos, grave);
             return;
         }
@@ -118,7 +122,7 @@ public class GraveBlock extends BaseEntityBlock {
             return;
         }
         if (grave.isEmptied()) {
-            player.sendOverlayMessage(Component.translatable("message.soulgrave.grave_empty"));
+            Players.overlay(player, Component.translatable("message.soulgrave.grave_empty"));
         } else if (grave.canOpen(player, now)) {
             ModNetwork.sendPreview(player, grave);
         } else {
@@ -127,7 +131,7 @@ public class GraveBlock extends BaseEntityBlock {
     }
 
     private static void denyMessage(ServerPlayer player, GraveBlockEntity grave, long now) {
-        player.sendOverlayMessage(Component.translatable("message.soulgrave.grave_protected",
+        Players.overlay(player, Component.translatable("message.soulgrave.grave_protected",
                 GraveRules.minutesLeft(grave.protectedUntilTick(), now)));
     }
 
@@ -174,8 +178,7 @@ public class GraveBlock extends BaseEntityBlock {
 
     /** Particule définie dans la table de niveaux ; particule vanilla si l'identifiant est inconnu ou paramétré. */
     private static ParticleOptions particleFor(int graveLevel) {
-        Identifier id = Identifier.tryParse(GraveLevels.stats(graveLevel).particle());
-        if (id != null && BuiltInRegistries.PARTICLE_TYPE.getValue(id) instanceof SimpleParticleType simple) {
+        if (Ids.particleType(GraveLevels.stats(graveLevel).particle()) instanceof SimpleParticleType simple) {
             return simple;
         }
         return ParticleTypes.SOUL;

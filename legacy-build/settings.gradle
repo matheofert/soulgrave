@@ -1,0 +1,13 @@
+pluginManagement {
+	repositories {
+		// Dépôt officiel Fabric : fournit le plugin Loom.
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'soulgrave'

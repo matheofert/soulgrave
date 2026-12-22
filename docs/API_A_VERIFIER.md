@@ -161,3 +161,36 @@ Rien n'a été compilé ni exécuté. Tests purs : `src/test/java/fr/matheo/soul
 - **Hypothèses écartées** : mixin non appliqué (`required` + `defaultRequire: 1` feraient planter le chargement) ; mode créatif (`setGameMode(SURVIVAL)`, et `generic_kill` ignore l'invulnérabilité du créatif) ; lecture trop tôt (toute la chaîne est synchrone).
 - **Reste non prouvé** : aucun test n'avait encore atteint `DeathHandler` ; placement, écriture, récupération et expiration seront réellement exécutés pour la première fois au prochain CI.
 - **Logs** : `DeathHandler` écrit en INFO « Mort reçue », « Collecte », puis « Tombe … écrite … point de mort enregistré » ou « Pas de tombe … : raison » (WARN si échec) ; l'emplacement brut est en DEBUG. En cas d'échec, les tests affichent mode, vie, client chargé, invulnérabilité, piles restantes et nombre de points de mort.
+
+## Multi-version : données
+- **Dossiers singuliers dès 1.21** (`recipe`, `loot_table`, `advancement`, `tags/item|block`) : confirmé pour `advancement` (wiki : 24w21a, 1.21) ; le reste vient du plan §3 (primer 1.21). Si 1.21.1 ignorait les recettes, tester avec `/reload` + `/recipe give`.
+- **Recettes 1.21.1** : ingrédients `{"item":…}` ; `result` `{"id","count"}` supposé valide dès 1.20.5 (M). Format chaîne dès 1.21.2 (H, wiki 24w33a).
+- **`advancement/root.json` background** : format sans `textures/`/`.png` dès 1.21.5 (H, wiki 25w04a). Base corrigée ; overlays 1.21.1/1.21.4 gardent l'ancien format. Rendu à vérifier visuellement (client).
+- **`death_compass`** : (a) base `items/death_compass.json` commence à `compass_00` avec seuils k/32 ; le vanilla 1.21.4 commence (de mémoire, B) à `compass_16` pour 0.0 avec seuils au milieu (0.015625, 0.046875…). Si l'aiguille pointe de travers, aligner sur le vanilla. (b) 1.21.1 : overlay `angle` calculé selon ce mapping vanilla (B) et prédicat `angle` à enregistrer côté Java pour un item custom.
+- **Tags item** : `#minecraft:enchantable/equippable`, `#minecraft:trimmable_armor` référencés dans `soul_bond_items` : existence en 1.21.1 à confirmer (M) ; une réf. inconnue fait échouer le chargement de CE tag seulement (log d'erreur), pas du pack.
+- **Enchantements** : champs identiques entre 1.21.1 et 26.2 d'après mes connaissances (M, non lu dans un jar) ; `slots` `any|armor|feet|mainhand` valides en 1.21.1. `effects` vide partout → aucun composant d'effet à adapter.
+- **Loot** `minecraft:random_chance` + `chance` flottant : accepté 1.21.1 → 26.x (M).
+- **1.21.2/1.21.3** non couverts (pas d'`items/*.json` avant 1.21.4) ; 1.21.5–1.21.10 supposés = base (B).
+- **Mécanisme overlay** : une suppression n'est pas possible par overlay (exclusion `items/**` pour 1.21.1 à faire côté `processResources`).
+
+## Multi-version : build
+- **Non compilé** : `settings.gradle.kts`, `stonecutter.gradle.kts`, `build.gradle.kts`, `gradle.properties` sont copiés de Kaldrith (Stonecutter 0.10.1, loom-back-compat 0.3, Loom 1.19-SNAPSHOT, Loader 0.20.1, Gradle 9.8.2) puis adaptés (Groovy → Kotlin DSL). Le 26.2 passait avant en Groovy avec Loom 1.17-SNAPSHOT / Loader 0.19.3 / Gradle 9.5.1 : ces trois versions changent pour 26.2 (réglage de Kaldrith) ; si 26.2 régresse, remettre `loomx.loom_version=1.17-SNAPSHOT` et `loader_version=0.19.3` dans `gradle.properties`, Gradle 9.5.1 dans la CI.
+- `fabricApi { configureTests { createSourceSet = true … } }` en Kotlin DSL : suppose des propriétés assignables avec `=` (marche pour `Property<T>` et setters, Gradle 9). Kaldrith crée plutôt le sourceSet `gametest` + une run `gametest` à la main ; à imiter si `configureTests` ne résout pas. Pas de source de Loom lue ici.
+- Stonecutter et `src/gametest` : on suppose (comme Kaldrith) que tous les sourceSets d'un nœud pointent vers `src/<set>` de la racine ; `processGametestResources` est le nom attendu de la tâche créée par `createSourceSet` (le filtre `minecraft` du gametest ne s'applique pas sinon → `~26.2` resterait sur 26.3/26.1.2).
+- Overlay `versions/<mc>/src/main/resources` : on suppose que Stonecutter ne redéfinit pas les `srcDirs` après notre ajout et que `file` (FileCopyDetails) est le fichier source réel ; sinon l'exclusion « base remplacée par overlay » ne s'applique pas (symptôme : « Entry … is a duplicate »).
+- `dependencies { "modImplementation"(…) }` sur 26.x : fourni par loom-back-compat (Kaldrith l'utilise partout) ; `loomx.applyMojangMappings()` no-op en 26.x. `collectJar` utilise `remapJar` en 1.21.x, `jar` en 26.x.
+- Gradle en JDK 25 pour les nœuds 1.21.x (le plan évoquait JDK 21) : Kaldrith compile ainsi (`options.release = 21`), et Loom peut refuser un Gradle < 25 pour le nœud 26.2 toujours chargé ; `java: 21` de la matrice ne sert qu'à installer un JDK 21 supplémentaire.
+- Versions Fabric API : 26.3 = 0.170.0+26.3 (plan, non revérifiée) ; 26.2 = 0.155.2 (ancien build) alors que Kaldrith utilise 0.161.1 ; 26.1.2 = 0.155.4 (Kaldrith, le plan cite 0.155.5). Loader min 0.16.0 pour 1.21.x : à ajuster si Fabric API 1.21.11 exige plus (il le déclare lui-même).
+- `fabric-loader-junit:0.20.1` sur nœuds 1.21.x (tâche `test`) : non testé ; le source set `test` est compilé sur tous les nœuds (src/test peut exiger des `//? if`).
+- Version de jar `1.0.0+<mc>` (changement vs `1.0.0` : nom du jar et champ `version` de `fabric.mod.json`).
+- (retiré) `org.jetbrains:annotations` : n'est plus utilisé par `src/`.
+
+## Multi-version : code
+Détail, sources et confiance par API : `docs/MULTIVERSION_CODE.md`. Rien n'a été compilé avec le vrai jeu (seulement contre des ébauches écrites d'après les signatures lues).
+- **Corrections au plan** : `dropAllDeathLoot` prend déjà un `ServerLevel` en 1.21.1 (mixin unique) ; `SavedDataType` en 1.21.5 confirmé ; trois ruptures 26.3 non listées : codecs de blocs supprimés, `PushReaction.BLOCK` → `IMMOVEABLE`, `lootTableReference` prend un `Holder`.
+- **1.21.1, de mémoire** : `AbstractContainerMenu#removed` jette au sol les objets d'un joueur mort (contourné par `Players.closeMenu`) ; `BaseEntityBlock` invisible par défaut (contourné par `getRenderShape`). À confirmer en jeu.
+- **1.21.1** : `ItemProperties.register` et `new CompassItemPropertyFunction(...)` accessibles (accès élargi par Fabric API pour la première ; constructeur public supposé pour la seconde).
+- **26.1.2 et 26.3** : `GameTestHelper#makeMockServerPlayerInLevel` supposé présent (aucune suppression dans les guides de migration).
+- **26.3** : `HolderLookup.Provider#getOrThrow(ResourceKey<LootTable>)` pendant `LootTableEvents.MODIFY` (vu dans le test de Fabric API 26.3).
+- **Mise à jour d'un monde** : objets d'une tombe non convertis par Minecraft entre versions ; récupérer les tombes avant de changer de version (à mettre dans le README).
+- **Stonecutter** : aucun commentaire `/* */` dans une branche conditionnelle active, pour éviter les commentaires imbriqués ; garder cette règle.

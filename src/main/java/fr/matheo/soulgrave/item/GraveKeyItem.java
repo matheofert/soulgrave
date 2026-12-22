@@ -5,6 +5,8 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 import fr.matheo.soulgrave.block.GraveBlockEntity;
+import fr.matheo.soulgrave.compat.ModItem;
+import fr.matheo.soulgrave.compat.Players;
 import fr.matheo.soulgrave.death.AdvancementHelper;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -12,10 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -33,7 +32,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  * {@code InteractionResult.PASS} (ou appeler {@link #tryEngrave}) quand l'objet tenu est une {@link GraveKeyItem}
  * et que le joueur est le propriétaire ; sinon le clic déclenche la récupération et la gravure n'a jamais lieu.
  */
-public class GraveKeyItem extends Item {
+public class GraveKeyItem extends ModItem {
 
     public GraveKeyItem(Properties properties) {
         super(properties);
@@ -62,7 +61,7 @@ public class GraveKeyItem extends Item {
 
     /** Clic droit dans le vide : lie la clé vierge à son propriétaire (ou affiche son état). */
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    protected InteractionResult onUse(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
@@ -70,11 +69,11 @@ public class GraveKeyItem extends Item {
         KeyBinding current = stack.get(KeyBinding.TYPE);
         if (current == null || current.isBlank()) {
             stack.set(KeyBinding.TYPE, KeyBinding.forOwner(player.getUUID()));
-            player.sendOverlayMessage(Component.translatable("message.soulgrave.key.bound_owner"));
+            Players.overlay(player, Component.translatable("message.soulgrave.key.bound_owner"));
         } else if (current.boundOwner().isPresent() && !current.boundOwner().get().equals(player.getUUID())) {
-            player.sendOverlayMessage(Component.translatable("message.soulgrave.key.foreign"));
+            Players.overlay(player, Component.translatable("message.soulgrave.key.foreign"));
         } else {
-            player.sendOverlayMessage(Component.translatable(current.graveId().isPresent()
+            Players.overlay(player, Component.translatable(current.graveId().isPresent()
                     ? "message.soulgrave.key.info_grave" : "message.soulgrave.key.info_owner"));
         }
         return InteractionResult.SUCCESS;
@@ -91,26 +90,25 @@ public class GraveKeyItem extends Item {
             return false;
         }
         if (!grave.owner().equals(player.getUUID())) {
-            player.sendOverlayMessage(Component.translatable("message.soulgrave.key.not_owner"));
+            Players.overlay(player, Component.translatable("message.soulgrave.key.not_owner"));
             return false;
         }
         KeyBinding current = key.get(KeyBinding.TYPE);
         if (current != null && current.boundOwner().isPresent() && !current.boundOwner().get().equals(player.getUUID())) {
-            player.sendOverlayMessage(Component.translatable("message.soulgrave.key.foreign"));
+            Players.overlay(player, Component.translatable("message.soulgrave.key.foreign"));
             return false; // clé d'un autre joueur : on ne la regrave pas
         }
         UUID graveId = grave.graveId();
         GlobalPos where = GlobalPos.of(player.level().dimension(), grave.getBlockPos());
         key.set(KeyBinding.TYPE, KeyBinding.forGrave(player.getUUID(), graveId, where));
-        player.sendOverlayMessage(Component.translatable("message.soulgrave.key.engraved"));
+        Players.overlay(player, Component.translatable("message.soulgrave.key.engraved"));
         AdvancementHelper.award(player, "engraved_key");
         return true;
     }
 
-    /** Infobulle : état de gravure (signature 1.21.5+, voir API_A_VERIFIER). */
+    /** Infobulle : état de gravure. */
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
-                                Consumer<Component> tooltip, TooltipFlag flag) {
+    protected void onTooltip(ItemStack stack, Consumer<Component> tooltip) {
         KeyBinding binding = stack.get(KeyBinding.TYPE);
         if (binding == null || binding.isBlank()) {
             tooltip.accept(Component.translatable("tooltip.soulgrave.key.blank"));

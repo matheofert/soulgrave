@@ -5,6 +5,8 @@ import java.util.List;
 
 import fr.matheo.soulgrave.Soulgrave;
 import fr.matheo.soulgrave.block.GraveBlockEntity;
+import fr.matheo.soulgrave.compat.Ids;
+import fr.matheo.soulgrave.compat.Players;
 import fr.matheo.soulgrave.death.data.DeathPointsData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -44,7 +46,7 @@ public final class GraveRecovery {
         // Seul le propriétaire retrouve ses emplacements : un pilleur ne doit pas se retrouver équipé d'office.
         List<ItemStack> overflow = insert(p, contents.entries(), isOwner);
         for (ItemStack stack : overflow) {
-            spawnItem(p.level(), p.position(), stack, Lifetime.EXTENDED);
+            spawnItem(Players.level(p), p.position(), stack, Lifetime.EXTENDED);
         }
         if (contents.xp() > 0) {
             p.giveExperiencePoints(contents.xp());
@@ -151,7 +153,7 @@ public final class GraveRecovery {
             entity.setExtendedLifetime();
         }
         if (!level.addFreshEntity(entity)) {
-            Soulgrave.LOGGER.error("Objet non déposé en {} ({}) : {}", at, level.dimension().identifier(), stack);
+            Soulgrave.LOGGER.error("Objet non déposé en {} ({}) : {}", at, Ids.name(level.dimension()), stack);
         }
     }
 

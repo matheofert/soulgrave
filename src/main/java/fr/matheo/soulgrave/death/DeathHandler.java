@@ -10,6 +10,9 @@ import fr.matheo.soulgrave.Soulgrave;
 import fr.matheo.soulgrave.block.GraveBlock;
 import fr.matheo.soulgrave.block.GraveBlockEntity;
 import fr.matheo.soulgrave.block.GraveLevelProperty;
+import fr.matheo.soulgrave.compat.Ids;
+import fr.matheo.soulgrave.compat.Players;
+import fr.matheo.soulgrave.compat.Worlds;
 import fr.matheo.soulgrave.config.GraveLevels;
 import fr.matheo.soulgrave.config.LevelStats;
 import fr.matheo.soulgrave.config.SoulgraveConfig;
@@ -35,7 +38,6 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -65,7 +67,7 @@ public final class DeathHandler {
         ServerPlayerEvents.COPY_FROM.register(DeathHandler::onCopyFrom);
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> releaseSoulKeep(newPlayer));
         // Rattrapage : réserve restée attachée à un joueur bien vivant (ex. ressuscité par un autre mod).
-        ServerPlayerEvents.JOIN.register(player -> {
+        Players.onJoin(player -> {
             if (player.isAlive()) {
                 releaseSoulKeep(player);
             }
@@ -87,12 +89,12 @@ public final class DeathHandler {
     private static void handleDeath(ServerPlayer player, ServerLevel level) {
         SoulgraveConfig config = SoulgraveConfig.get();
         RegistryAccess registries = level.registryAccess();
-        boolean keepInventory = level.getGameRules().get(GameRules.KEEP_INVENTORY);
+        boolean keepInventory = Worlds.keepInventory(level);
         int shadowStep = highestArmorLevel(player, registries, SHADOW_STEP);
-        String name = player.getGameProfile().name();
+        String name = Players.name(player);
         Soulgrave.LOGGER.info("[Soulgrave] Mort reçue : {} (mode {}, keepInventory={}) en {} ({}).", name,
                 player.gameMode.getGameModeForPlayer(), keepInventory, player.blockPosition(),
-                level.dimension().identifier());
+                Ids.name(level.dimension()));
 
         if (keepInventory && config.respectKeepInventory() && !config.createGraveWithKeepInventory()) {
             storeSoulKeep(player, new SoulKeep(List.of(), 0, shadowStep));
@@ -102,7 +104,7 @@ public final class DeathHandler {
 
         // Remet dans l'inventaire l'objet tenu par le curseur et la grille de craft : ils seraient oubliés sinon.
         // (doCloseContainer et non closeContainer : ce dernier fermerait aussi l'écran de mort du client.)
-        player.doCloseContainer();
+        Players.closeMenu(player);
 
         Snapshot snapshot = snapshot(player, registries, keepInventory);
         DeathPointsData points = DeathPointsData.get(level.getServer());
@@ -168,7 +170,7 @@ public final class DeathHandler {
         points.add(player.getUUID(), new DeathPoint(graveId, player.getUUID(), graveWorld.dimension(), pos, now, graveLevel, false));
         points.incrementDeaths(player.getUUID());
         Soulgrave.LOGGER.info("[Soulgrave] Tombe {} écrite pour {} en {} ({}){}, point de mort enregistré ({} au total).",
-                graveId, name, pos, graveWorld.dimension().identifier(), placement.get().fallback() ? " [repli]" : "",
+                graveId, name, pos, Ids.name(graveWorld.dimension()), placement.get().fallback() ? " [repli]" : "",
                 points.list(player.getUUID()).size());
         announce(player, placement.get(), graveLevel, levelFor(player, points));
         AdvancementHelper.award(player, "first_grave");
@@ -186,14 +188,14 @@ public final class DeathHandler {
         try {
             level.setBlock(pos, state, Block.UPDATE_ALL);
             if (!(level.getBlockEntity(pos) instanceof GraveBlockEntity created)) {
-                Soulgrave.LOGGER.error("[Soulgrave] Tombe refusée par le monde en {} ({}).", pos, level.dimension().identifier());
+                Soulgrave.LOGGER.error("[Soulgrave] Tombe refusée par le monde en {} ({}).", pos, Ids.name(level.dimension()));
                 return null;
             }
             grave = created;
             SoulgraveConfig config = SoulgraveConfig.get();
             long protection = GraveRules.protectionTicks(stats.protectionMinutes(), config.protectionMinutes(),
                     config.protectionEnabled(), unguarded);
-            grave.initialize(graveId, player.getUUID(), player.getGameProfile().name(), contents, now,
+            grave.initialize(graveId, player.getUUID(), Players.name(player), contents, now,
                     deathLevel.dimension(), graveLevel, now + protection,
                     GraveRules.expiresAt(now, config.expirationMinutes()), unguarded);
             GraveBlock.scheduleExpiration(level, pos, grave);
@@ -215,7 +217,7 @@ public final class DeathHandler {
             player.sendSystemMessage(Component.translatable("message.soulgrave.grave_fallback"));
         }
         player.sendSystemMessage(Component.translatable("message.soulgrave.grave_created",
-                pos.getX(), pos.getY(), pos.getZ(), placement.level().dimension().identifier().toString()));
+                pos.getX(), pos.getY(), pos.getZ(), Ids.name(placement.level().dimension())));
         if (nextLevel > graveLevel) {
             player.sendSystemMessage(Component.translatable("message.soulgrave.level_up", nextLevel));
         }
@@ -332,7 +334,7 @@ public final class DeathHandler {
             return;
         }
         for (ItemStack stack : GraveRecovery.insert(player, keep.items(), true)) {
-            GraveRecovery.spawnItem(player.level(), player.position(), stack, GraveRecovery.Lifetime.EXTENDED);
+            GraveRecovery.spawnItem(Players.level(player), player.position(), stack, GraveRecovery.Lifetime.EXTENDED);
         }
         if (keep.xp() > 0) {
             player.giveExperiencePoints(keep.xp());
@@ -340,7 +342,7 @@ public final class DeathHandler {
         }
         if (keep.shadowStep() > 0) {
             player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, INVISIBILITY_TICKS_PER_LEVEL * keep.shadowStep()));
-            player.addEffect(new MobEffectInstance(MobEffects.SPEED, SPEED_TICKS, keep.shadowStep() - 1));
+            player.addEffect(new MobEffectInstance(Players.speedEffect(), SPEED_TICKS, keep.shadowStep() - 1));
         }
     }
 
@@ -383,6 +385,6 @@ public final class DeathHandler {
     }
 
     private static ResourceKey<Enchantment> enchantment(String name) {
-        return ResourceKey.create(Registries.ENCHANTMENT, Soulgrave.id(name));
+        return Ids.key(Registries.ENCHANTMENT, name);
     }
 }

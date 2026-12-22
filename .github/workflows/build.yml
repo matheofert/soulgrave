@@ -1,45 +1,91 @@
+# CI Soulgrave : un job par jalon Minecraft (matrice, fail-fast: false), comme Kaldrith.
+# 26.2 = référence, bloquante (compile + tests unitaires + GameTests). Les autres jalons sont en continue-on-error
+# tant qu'ils ne sont pas validés : passer `experimental` à false pour en faire un jalon bloquant.
 name: Build
 
 on:
   push:
     branches: [ main, master ]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # 26.3 exige Gradle >= 9.6.0 ; même version que Kaldrith (qui compile).
+  GRADLE_VERSION: 9.8.2
 
 jobs:
   build:
+    name: Build ${{ matrix.mc }} (Java ${{ matrix.java }})
     runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: '26.2',    java: 25, experimental: false }
+          - { mc: '26.3',    java: 25, experimental: true }
+          - { mc: '26.1.2',  java: 25, experimental: true }
+          - { mc: '1.21.11', java: 21, experimental: true }
+          - { mc: '1.21.4',  java: 21, experimental: true }
+          - { mc: '1.21.1',  java: 21, experimental: true }
     steps:
       - uses: actions/checkout@v4
 
+      # Les nœuds 1.21.x visent Java 21 (options.release = 21) : JDK 21 installé en premier.
+      - name: Java 21 (jalons 1.21.x)
+        if: matrix.java == 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # JDK 25 en dernier = JAVA_HOME par défaut. Gradle doit tourner en JDK 25 même pour un nœud 1.21.x :
+      # le nœud 26.2 (version de référence) est toujours chargé avec lui et Loom exige Java 25 pour 26.x.
       - name: Java 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 25
 
-      # Pas de gradlew dans le dépôt : on utilise Gradle 9.5.1 et on génère le wrapper à la volée.
-      - name: Gradle
+      - name: Gradle ${{ env.GRADLE_VERSION }}
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 9.5.1
+          gradle-version: ${{ env.GRADLE_VERSION }}
 
+      # Pas de gradlew dans le dépôt : on génère le wrapper à la volée.
       - name: Générer le wrapper (si absent)
-        run: test -f gradlew || gradle wrapper --gradle-version 9.5.1
+        run: test -f gradlew || gradle wrapper --gradle-version ${{ env.GRADLE_VERSION }}
 
-      # `build` = compile + `test` (JUnit) + `runGameTest` (Loom/Fabric API l'attache à `check`).
-      - name: Build, tests unitaires et GameTests
-        run: ./gradlew build --stacktrace
+      - name: gradlew exécutable
+        run: chmod +x gradlew
 
-      - name: Publier le jar
+      # `build` = compile + `test` (JUnit) + `runGameTest` (nœuds 26.x ; Loom/Fabric API l'attache à `check`).
+      - name: Build ${{ matrix.mc }}
+        run: |
+          mkdir -p logs
+          set -o pipefail
+          ./gradlew :${{ matrix.mc }}:build -Psoulgrave.nodes=${{ matrix.mc }} --no-daemon --stacktrace --console=plain 2>&1 | tee logs/${{ matrix.mc }}.log
+
+      - name: Publier le jar ${{ matrix.mc }}
         uses: actions/upload-artifact@v4
         with:
-          name: soulgrave-jar
-          path: build/libs/*.jar
+          name: soulgrave-jar-${{ matrix.mc }}
+          path: |
+            versions/${{ matrix.mc }}/build/libs/*.jar
+            !**/*-sources.jar
+            !**/*-dev.jar
+          if-no-files-found: warn
 
-      - name: Rapports de tests
+      - name: Journaux et rapports de tests
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rapports-tests
-          path: build/reports/tests/
+          name: logs-${{ matrix.mc }}
+          path: |
+            logs/
+            versions/${{ matrix.mc }}/build/reports/
+            versions/${{ matrix.mc }}/build/gametest/
           if-no-files-found: ignore

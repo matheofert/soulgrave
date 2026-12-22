@@ -1,8 +1,8 @@
 package fr.matheo.soulgrave.network;
 
 import fr.matheo.soulgrave.block.GraveBlockEntity;
+import fr.matheo.soulgrave.compat.Network;
 import fr.matheo.soulgrave.death.data.DeathPointsData;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
@@ -29,10 +29,10 @@ public final class ModNetwork {
     /** À appeler une fois dans {@code onInitialize}, des deux côtés (client et serveur dédié). */
     public static void registerPayloads() {
         // S2C
-        PayloadTypeRegistry.clientboundPlay().register(GraveListPayload.TYPE, GraveListPayload.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(GravePreviewPayload.TYPE, GravePreviewPayload.CODEC);
+        Network.clientbound(GraveListPayload.TYPE, GraveListPayload.CODEC);
+        Network.clientbound(GravePreviewPayload.TYPE, GravePreviewPayload.CODEC);
         // C2S
-        PayloadTypeRegistry.serverboundPlay().register(GraveListRequestPayload.TYPE, GraveListRequestPayload.CODEC);
+        Network.serverbound(GraveListRequestPayload.TYPE, GraveListRequestPayload.CODEC);
 
         // Réception de la demande de liste (exécutée sur le thread serveur par Fabric API)
         ServerPlayNetworking.registerGlobalReceiver(GraveListRequestPayload.TYPE, (payload, context) -> {

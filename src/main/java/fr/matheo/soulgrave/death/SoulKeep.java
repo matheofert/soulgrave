@@ -7,6 +7,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import fr.matheo.soulgrave.Soulgrave;
+import fr.matheo.soulgrave.compat.Ids;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 
@@ -31,9 +32,11 @@ public record SoulKeep(int dataVersion, List<GraveContents.Entry> items, int xp,
             Codec.INT.optionalFieldOf("shadowStep", 0).forGetter(SoulKeep::shadowStep)
     ).apply(i, SoulKeep::new));
 
+    private static final String ID = "soul_keep";
+
     /** Pas de {@code copyOnDeath} : le transfert est fait à la main dans {@link DeathHandler}, une seule fois. */
     public static final AttachmentType<SoulKeep> TYPE =
-            AttachmentRegistry.create(Soulgrave.id("soul_keep"), builder -> builder.persistent(CODEC));
+            AttachmentRegistry.create(Ids.mod(ID), builder -> builder.persistent(CODEC));
 
     public SoulKeep {
         items = List.copyOf(items);
@@ -64,6 +67,6 @@ public record SoulKeep(int dataVersion, List<GraveContents.Entry> items, int xp,
 
     /** Force le chargement de la classe, donc l'enregistrement du type, pendant l'initialisation. */
     static void register() {
-        Soulgrave.LOGGER.debug("Réserve d'âme enregistrée : {}", TYPE.identifier());
+        Soulgrave.LOGGER.debug("Réserve d'âme enregistrée : {}:{}", Soulgrave.MOD_ID, ID);
     }
 }

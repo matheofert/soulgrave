@@ -84,6 +84,24 @@ Ordre de travail conseillé : `gradle wrapper --gradle-version 9.5.1`, confirmer
 
 ---
 
+## Multi-version
+
+Source : `docs/MULTIVERSION_CODE.md`. Aucune compilation réelle : seules les variantes générées ont été compilées par `javac` contre des ébauches écrites à la main. Seul 26.2 est validé en CI.
+
+| Jalon | Risques à la première compilation / en jeu |
+|---|---|
+| 26.3 | `registries.getOrThrow(...)` dans l'événement de butin (`NestedLootTable` prend un `Holder`) ; codecs de blocs supprimés (`GraveBlock`) ; `PushReaction.IMMOVEABLE` ; `makeMockServerPlayerInLevel` des GameTests supposé présent (non lu) ; Fabric API 0.170.0 à reconfirmer |
+| 26.1.2 | rien de propre à cette version ; mêmes réserves GameTest que 26.3 ; id de `SavedDataType` en `Identifier` (fichier `data/soulgrave/death_points.dat`) |
+| 1.21.11 | premier jalon remappé (`fabric-loom-remap`) ; `SavedDataType` à id texte ; pas de GameTest ; mort testée à la main seulement |
+| 1.21.4 | `StoredData` (`SavedData.Factory`), `DataWriter/DataReader` (NBT manuel), `onRemove` du bloc ; `ServerPlayConnectionEvents.JOIN` ; réapparition (`getRespawnPosition`) ; `closeMenu` range dans l'inventaire ; pas de GameTest |
+| 1.21.1 | tout 1.21.4 + `closeMenu` (objets du curseur/grille peuvent tomber au sol), `InteractionResultHolder`, `ItemProperties.register` (aiguille de la boussole), `getRenderShape` (bloc invisible si non redéfini), recettes/advancement en overlay ; pas de GameTest |
+
+À tester en jeu sur 1.21.1 et 1.21.4 : mourir avec un objet au curseur et la grille remplie ; casser une tombe pleine en créatif opérateur ; `/setblock` sur une tombe ; quitter sur l'écran de mort puis revenir ; redémarrer le serveur avec une tombe pleine ; vérifier que la tombe est visible.
+
+Mise à jour de monde : les objets rangés dans les tombes ne sont pas convertis (récupérer les tombes avant) ; le suivi des points de mort repart de zéro entre 1.21.x et 26.x.
+
+---
+
 ## Tests manuels à faire après compilation
 - Mourir avec un objet au curseur et la grille de craft remplie (H8).
 - Briser la tombe en créatif opérateur, `/setblock`, `removeBlock` : le contenu doit tomber au sol (H7).

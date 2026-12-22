@@ -1,11 +1,11 @@
 package fr.matheo.soulgrave.network;
 
+import fr.matheo.soulgrave.compat.Network;
 import fr.matheo.soulgrave.death.data.DeathPoint;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,9 +18,7 @@ public record GraveListPayload(List<DeathPoint> points) implements CustomPacketP
     /** Plafond de sécurité (maxDeathPoints est limité à 50 en config). */
     public static final int MAX_ENTRIES = 64;
 
-    // API À VÉRIFIER : Identifier.fromNamespaceAndPath (anciennement ResourceLocation)
-    public static final Type<GraveListPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("soulgrave", "grave_list"));
+    public static final Type<GraveListPayload> TYPE = Network.type("grave_list");
 
     public static final StreamCodec<RegistryFriendlyByteBuf, GraveListPayload> CODEC = StreamCodec.of(
             (RegistryFriendlyByteBuf buf, GraveListPayload p) -> {

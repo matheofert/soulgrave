@@ -6,6 +6,7 @@ import java.util.UUID;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import fr.matheo.soulgrave.compat.Ids;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -15,7 +16,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
 
 /**
  * Composant d'objet {@code soulgrave:key_binding} : lie une clé de tombe.
@@ -82,7 +82,6 @@ public record KeyBinding(Optional<UUID> boundOwner, Optional<UUID> graveId, Opti
 
     /** Enregistre le type de composant dans le registre vanilla (une seule fois, au démarrage). */
     static void register() {
-        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
-                Identifier.fromNamespaceAndPath(ItemRegistrar.MOD_ID, "key_binding"), TYPE);
+        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Ids.mod("key_binding"), TYPE);
     }
 }

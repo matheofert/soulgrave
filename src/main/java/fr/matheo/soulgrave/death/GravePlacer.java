@@ -2,9 +2,12 @@ package fr.matheo.soulgrave.death;
 
 import java.util.Optional;
 
+import fr.matheo.soulgrave.compat.Players;
+import fr.matheo.soulgrave.compat.Worlds;
 import fr.matheo.soulgrave.config.SoulgraveConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,7 +16,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.storage.LevelData;
 
 /**
  * Relie {@link PlacementRules} (logique pure) au monde réel. Étapes, de la meilleure à la dernière :
@@ -60,9 +62,9 @@ public final class GravePlacer {
 
     /** Point de réapparition du joueur (lit, ancre), puis spawn du monde. */
     private static Optional<Placement> findNearSpawn(ServerPlayer player, MinecraftServer server, int radius) {
-        ServerPlayer.RespawnConfig config = player.getRespawnConfig();
-        if (config != null) {
-            LevelData.RespawnData data = config.respawnData();
+        Optional<GlobalPos> respawn = Players.respawnPoint(player);
+        if (respawn.isPresent()) {
+            GlobalPos data = respawn.get();
             // null si la dimension du lit n'existe plus (datapack ou mod retiré).
             ServerLevel respawnLevel = server.getLevel(data.dimension());
             if (respawnLevel != null) {
@@ -73,7 +75,7 @@ public final class GravePlacer {
             }
         }
         ServerLevel overworld = server.overworld();
-        return search(player, overworld, overworld.getRespawnData().pos(), radius, true)
+        return search(player, overworld, Worlds.spawnPoint(overworld), radius, true)
                 .map(pos -> new Placement(overworld, pos, true));
     }
 
@@ -83,8 +85,8 @@ public final class GravePlacer {
      */
     private static Optional<BlockPos> search(ServerPlayer player, ServerLevel level, BlockPos center, int radius,
                                              boolean loadChunks) {
-        int minY = level.getMinY();
-        int maxY = level.getMaxY() - 1; // il faut une case libre au-dessus de la tombe
+        int minY = Worlds.minY(level);
+        int maxY = Worlds.maxY(level) - 1; // il faut une case libre au-dessus de la tombe
         // Nether : une mort sous le plafond de bedrock ne doit pas produire une tombe au-dessus du toit.
         if (level.dimensionType().hasCeiling()) {
             int roof = minY + level.dimensionType().logicalHeight();
@@ -117,7 +119,7 @@ public final class GravePlacer {
 
         @Override
         public boolean columnAllowed(int x, int z) {
-            cursor.set(x, level.getMinY(), z);
+            cursor.set(x, Worlds.minY(level), z);
             if (!loadChunks && !level.isLoaded(cursor)) {
                 return false;
             }

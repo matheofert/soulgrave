@@ -21,6 +21,9 @@ import net.minecraft.world.entity.LivingEntity;
  * </ul>
  * Le début de {@code dropAllDeathLoot} se situe exactement entre les deux : mort certaine, rien encore déposé.
  * Priorité basse : on passe avant les mods qui déposent leur propre inventaire au même endroit.
+ * <p>
+ * Aucune variante par version : {@code dropAllDeathLoot(ServerLevel, DamageSource)} est identique de 1.21.1 à 26.3
+ * (voir docs/MULTIVERSION_CODE.md).
  */
 @Mixin(value = LivingEntity.class, priority = 500)
 abstract class LivingEntityDeathLootMixin {

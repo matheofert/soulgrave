@@ -1,6 +1,6 @@
 # Soulgrave
 
-Mod Fabric pour **Minecraft 26.2** (Java 25, mappings Mojang). À la mort d'un joueur, une **tombe** garde ses objets et son expérience au lieu de les éparpiller au sol. Elle est protégée un temps, récupérable avec un clic droit, et peut s'ouvrir avec des clés.
+Mod Fabric pour **Minecraft 26.2** (Java 25, mappings Mojang) ; build multi-version (1.21.1 → 26.3), voir [Versions Minecraft prises en charge](#versions-minecraft-prises-en-charge). À la mort d'un joueur, une **tombe** garde ses objets et son expérience au lieu de les éparpiller au sol. Elle est protégée un temps, récupérable avec un clic droit, et peut s'ouvrir avec des clés.
 
 > ⚠️ **État du projet : jamais compilé.** Le code a été écrit sans accès Maven. Avant tout, suivre [`docs/CHECKLIST_COMPILATION.md`](docs/CHECKLIST_COMPILATION.md).
 
@@ -157,7 +157,8 @@ Un fournisseur qui lève une exception à la collecte est ignoré et **n'est pas
 ## Structure du projet
 
 ```
-build.gradle, gradle.properties, settings.gradle
+build.gradle.kts, settings.gradle.kts, stonecutter.gradle.kts, gradle.properties   (Stonecutter ; ancien build Groovy mono-version : legacy-build/, ignoré par Gradle)
+versions/<mc>/src/main/resources/     surcharges de ressources par version (1.21.1, 1.21.4)
 ARCHITECTURE.md                       contrat entre lots
 docs/API_A_VERIFIER.md                API incertaines par lot
 docs/CHECKLIST_COMPILATION.md         liste triée par risque
@@ -188,16 +189,44 @@ Textures, modèles de blocs et d'objets, particule : tous provisoires et rempla�
 
 ---
 
+## Versions Minecraft prises en charge
+
+Un seul code source (Stonecutter), un `.jar` par jalon : `soulgrave-1.0.0+<mc>.jar`. Détails : [`docs/MULTIVERSION.md`](docs/MULTIVERSION.md), [`docs/MULTIVERSION_PLAN.md`](docs/MULTIVERSION_PLAN.md).
+
+| Jalon | Couvre (d'après le plan) | Java |
+|---|---|---|
+| **26.3** | 26.3 ; 26.4/26.4.1 à tester avec ce jar | 25 |
+| **26.2** (référence) | 26.2 | 25 |
+| **26.1.2** | 26.1 – 26.1.2 | 25 |
+| **1.21.11** | 1.21.5 – 1.21.11 | 21 |
+| **1.21.4** | 1.21.4 (1.21.2–1.21.3 : assets différents, non visés) | 21 |
+| **1.21.1** | 1.21 – 1.21.1 | 21 |
+
+⚠️ Les versions **intermédiaires** (couvertes par un jalon mais non citées : 26.1, 26.1.1, 1.21.5 à 1.21.10, etc.) **n'ont pas été vérifiées** : elles sont supposées compatibles avec le jar du jalon, rien de plus.
+
+**État** : seule la **26.2** est validée par la CI et les GameTests. Les autres nœuds sont écrits sans compilation et sont **à valider un par un** (en CI, ils sont en `continue-on-error`).
+
+```bash
+./gradlew build -Psoulgrave.nodes=<version|all>   # ex. 1.21.4, 26.3,1.21.1 ou all ; 26.2 est toujours chargée
+```
+Jars : `versions/<mc>/build/libs/`.
+
+> ⚠️ **Mise à jour d'un monde entre versions** (surtout de 1.21.1/1.21.4 vers une version plus récente) : Minecraft ne convertit **pas** les objets rangés dans les tombes ; un objet dont le format a changé peut devenir illisible et être perdu. **Récupérez vos tombes avant de changer de version.** Le suivi des points de mort (`/tombe liste`, boussole, compteur de morts) repart aussi de zéro entre 1.21.x et 26.x.
+>
+> ⚠️ **Pas de GameTest sur 1.21.x** (1.21.1, 1.21.4, 1.21.11) : le comportement à la mort n'y est testé qu'à la main.
+
+---
+
 ## Build
 
 ```bash
-gradle wrapper --gradle-version 9.5.1   # le wrapper n'est pas fourni
-./gradlew build                         # compile et exécute les tests unitaires
-./gradlew test                          # tests unitaires seuls (JUnit 5)
-./gradlew runGametest                   # GameTests (voir remarque)
+gradle wrapper --gradle-version 9.8.2   # le wrapper n'est pas fourni (la CI le génère)
+./gradlew build                         # nœud 26.2 : compile, tests unitaires, GameTests
+./gradlew :26.2:runGameTest             # GameTests seuls (nœuds 26.x)
+./gradlew :1.21.4:build -Psoulgrave.nodes=1.21.4   # un autre nœud
 ```
-- Versions dans `gradle.properties` à confirmer sur https://fabricmc.net/develop : `minecraft_version=26.2`, `loader_version=0.19.3`, `loom_version=1.17-SNAPSHOT`, `fabric_api_version=0.155.2+26.2`.
-- Gametest : `build.gradle` déclare `fabricApi.configureTests` (source set `src/gametest`, mod id `soulgrave-gametest`). **Le dossier `src/gametest` n'existe pas encore** dans le projet : il faut y ajouter `resources/fabric.mod.json` et les tests avant de lancer cette tâche. Le nom exact de la tâche (`runGametest` ou autre) est à confirmer avec Loom.
+- Versions (Loom, Loader, Fabric API par nœud) : `gradle.properties` et table `NODES` de `build.gradle.kts`, à confirmer sur https://fabricmc.net/develop.
+- Gametest : `src/gametest` (mod id `soulgrave-gametest`), créé par `fabricApi.configureTests` sur les nœuds 26.x seulement. Nom exact de la tâche à confirmer en CI.
 - Tests unitaires présents : `PlacementRulesTest`, `GraveRulesTest`, `SoulgraveConfigTest`, `GraveLevelsTest`. Il n'y a pas de test pour les classes `item/` (cooldowns, clés, sécurité de la tablette).
 
 ---

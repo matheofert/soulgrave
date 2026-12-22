@@ -1,13 +1,13 @@
 package fr.matheo.soulgrave.death.data;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fr.matheo.soulgrave.compat.StoredData;
 import fr.matheo.soulgrave.config.SoulgraveConfig;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,11 +23,9 @@ import java.util.UUID;
  * Format versionné ({@link #FORMAT_VERSION}) pour les migrations futures.
  * Toutes les méthodes sont à appeler depuis le thread serveur.
  */
-public final class DeathPointsData extends SavedData {
+public final class DeathPointsData extends StoredData {
     /** Version actuelle du format de sauvegarde. */
     public static final int FORMAT_VERSION = 1;
-    /** Identifiant du fichier de données (26.1+ : {@code Identifier}, résolu dans le dossier data). */
-    public static final Identifier ID = Identifier.fromNamespaceAndPath("soulgrave", "death_points");
 
     /** Entrée de sauvegarde : un joueur, son compteur et ses points (du plus ancien au plus récent). */
     record PlayerEntry(UUID owner, int deaths, List<DeathPoint> points) {
@@ -44,9 +42,9 @@ public final class DeathPointsData extends SavedData {
             PlayerEntry.CODEC.listOf().optionalFieldOf("players", List.of()).forGetter(DeathPointsData::toEntries)
     ).apply(i, DeathPointsData::new));
 
-    /** Type de donnée sauvegardée. DataFixTypes null = pas de datafixer (mod) — voir docs/API_A_VERIFIER.md. */
-    public static final SavedDataType<DeathPointsData> TYPE = new SavedDataType<>(
-            ID, DeathPointsData::new, CODEC, null);
+    /** Fichier de données : voir {@link StoredData.Type} pour son nom selon la version. */
+    public static final StoredData.Type<DeathPointsData> TYPE =
+            new StoredData.Type<>("death_points", DeathPointsData::new, CODEC);
 
     private int version = FORMAT_VERSION;
     /** Points par joueur, du plus ancien (index 0) au plus récent. */
@@ -69,7 +67,12 @@ public final class DeathPointsData extends SavedData {
 
     /** Récupère l'instance (créée si absente) depuis le stockage de l'Overworld. */
     public static DeathPointsData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
+        return TYPE.get(server.overworld());
+    }
+
+    @Override
+    protected <O> DataResult<O> encode(DynamicOps<O> ops) {
+        return CODEC.encodeStart(ops, this);
     }
 
     /** Sérialisation : tous les joueurs ayant un compteur ou des points. */

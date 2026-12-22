@@ -1,6 +1,7 @@
 package fr.matheo.soulgrave.death;
 
 import fr.matheo.soulgrave.Soulgrave;
+import fr.matheo.soulgrave.compat.Ids;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,7 +24,7 @@ public final class AdvancementHelper {
             if (server == null) {
                 return;
             }
-            AdvancementHolder holder = server.getAdvancements().get(Soulgrave.id(id));
+            AdvancementHolder holder = server.getAdvancements().get(Ids.mod(id));
             if (holder == null) {
                 Soulgrave.LOGGER.debug("Advancement soulgrave:{} introuvable (retiré par un datapack ?).", id);
                 return;

@@ -1,5 +1,7 @@
 package fr.matheo.soulgrave.network.client;
 
+import fr.matheo.soulgrave.compat.Ids;
+import fr.matheo.soulgrave.compat.Players;
 import fr.matheo.soulgrave.death.data.DeathPoint;
 import fr.matheo.soulgrave.network.GraveListPayload;
 import fr.matheo.soulgrave.network.GraveListRequestPayload;
@@ -52,14 +54,14 @@ public final class ClientReceivers {
     private static void showList(Minecraft mc, List<DeathPoint> points) {
         if (mc.player == null) return;
         if (points.isEmpty()) {
-            mc.player.sendSystemMessage(Component.translatable("soulgrave.client.list.empty"));
+            Players.chat(mc.player, Component.translatable("soulgrave.client.list.empty"));
             return;
         }
-        mc.player.sendSystemMessage(Component.translatable("soulgrave.client.list.header", points.size()));
+        Players.chat(mc.player, Component.translatable("soulgrave.client.list.header", points.size()));
         int n = 1;
         for (DeathPoint p : points) {
-            mc.player.sendSystemMessage(Component.translatable("soulgrave.client.list.entry",
-                    n++, p.dimension().identifier().toString(), p.pos().getX(), p.pos().getY(), p.pos().getZ(), p.level(),
+            Players.chat(mc.player, Component.translatable("soulgrave.client.list.entry",
+                    n++, Ids.name(p.dimension()), p.pos().getX(), p.pos().getY(), p.pos().getZ(), p.level(),
                     Component.translatable(p.collected() ? "soulgrave.command.entry.collected" : "soulgrave.command.entry.pending")));
         }
     }
@@ -72,18 +74,18 @@ public final class ClientReceivers {
             if (s.isEmpty()) continue;
             counts.merge(s.getHoverName(), s.getCount(), Integer::sum);
         }
-        mc.player.sendSystemMessage(Component.translatable("soulgrave.client.preview.header",
+        Players.chat(mc.player, Component.translatable("soulgrave.client.preview.header",
                 payload.ownerName(), payload.totalStacks()));
         int shown = 0;
         for (Map.Entry<Component, Integer> e : counts.entrySet()) {
             if (shown++ >= 10) {
-                mc.player.sendSystemMessage(Component.translatable("soulgrave.client.preview.more", counts.size() - 10));
+                Players.chat(mc.player, Component.translatable("soulgrave.client.preview.more", counts.size() - 10));
                 break;
             }
-            mc.player.sendSystemMessage(Component.translatable("soulgrave.client.preview.line", e.getValue(), e.getKey()));
+            Players.chat(mc.player, Component.translatable("soulgrave.client.preview.line", e.getValue(), e.getKey()));
         }
         if (payload.totalStacks() > payload.items().size()) {
-            mc.player.sendSystemMessage(Component.translatable("soulgrave.client.preview.truncated",
+            Players.chat(mc.player, Component.translatable("soulgrave.client.preview.truncated",
                     payload.totalStacks() - payload.items().size()));
         }
     }

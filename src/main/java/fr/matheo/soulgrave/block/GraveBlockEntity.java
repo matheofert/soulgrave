@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.UUID;
 
 import fr.matheo.soulgrave.ModRegistries;
+import fr.matheo.soulgrave.compat.DataReader;
+import fr.matheo.soulgrave.compat.DataWriter;
+import fr.matheo.soulgrave.compat.StoredBlockEntity;
 import fr.matheo.soulgrave.config.SoulgraveConfig;
 import fr.matheo.soulgrave.death.GraveContents;
 import fr.matheo.soulgrave.death.GraveRecovery;
@@ -16,10 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * Données d'une tombe.
@@ -30,7 +30,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  *   <li>Aucun ticker : l'expiration passe par un tick programmé (voir {@link GraveBlock}).</li>
  * </ul>
  */
-public class GraveBlockEntity extends BlockEntity {
+public class GraveBlockEntity extends StoredBlockEntity {
     /** Version du format de sauvegarde, à incrémenter si les champs changent de sens. */
     public static final int DATA_VERSION = 1;
     /** Propriétaire d'une tombe posée sans mort (mode créatif, /setblock). */
@@ -146,27 +146,22 @@ public class GraveBlockEntity extends BlockEntity {
      * normale la tombe est déjà vide : il ne se passe rien.
      */
     @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        super.preRemoveSideEffects(pos, state);
-        if (level instanceof ServerLevel serverLevel && !isEmptied()) {
-            GraveRecovery.dropAll(serverLevel, pos, this);
+    protected void onRemoved(ServerLevel level, BlockPos pos) {
+        if (!isEmptied()) {
+            GraveRecovery.dropAll(level, pos, this);
         }
     }
 
     // ------------------------------------------------------------------ Sauvegarde
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void writeData(DataWriter output) {
         output.putInt("dataVersion", DATA_VERSION);
         output.store("graveId", UUIDUtil.CODEC, graveId);
         output.store("owner", UUIDUtil.CODEC, owner);
         output.putString("ownerName", ownerName);
         // Écrit entrée par entrée : à la lecture, un objet devenu illisible (mod retiré) n'emporte pas les autres.
-        ValueOutput.TypedOutputList<GraveContents.Entry> items = output.list("items", GraveContents.Entry.CODEC);
-        for (GraveContents.Entry entry : contents.entries()) {
-            items.add(entry);
-        }
+        output.storeList("items", GraveContents.Entry.CODEC, contents.entries());
         output.putInt("xp", contents.xp());
         output.putLong("deathGameTime", deathGameTime);
         output.store("dimension", Level.RESOURCE_KEY_CODEC, dimension);
@@ -177,13 +172,12 @@ public class GraveBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
+    protected void readData(DataReader input) {
         // Un seul format existe pour l'instant : les futures migrations se brancheront sur input.getIntOr("dataVersion", 1).
         graveId = input.read("graveId", UUIDUtil.CODEC).orElse(graveId);
         owner = input.read("owner", UUIDUtil.CODEC).orElse(NO_OWNER);
         ownerName = input.getStringOr("ownerName", "");
-        List<GraveContents.Entry> entries = input.listOrEmpty("items", GraveContents.Entry.CODEC).stream()
+        List<GraveContents.Entry> entries = input.readList("items", GraveContents.Entry.CODEC).stream()
                 .filter(entry -> !entry.stack().isEmpty())
                 .toList();
         contents = new GraveContents(entries, input.getIntOr("xp", 0));

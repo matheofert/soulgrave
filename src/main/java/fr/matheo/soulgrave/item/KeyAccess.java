@@ -3,6 +3,8 @@ package fr.matheo.soulgrave.item;
 import java.util.UUID;
 
 import fr.matheo.soulgrave.block.GraveBlockEntity;
+import fr.matheo.soulgrave.compat.Ids;
+import fr.matheo.soulgrave.compat.Players;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -54,17 +56,17 @@ public final class KeyAccess {
         if (!decision.allowed()) {
             if (decision.reason() == MasterKeyAudit.Reason.COOLDOWN) {
                 long seconds = (decision.remainingTicks() + 19L) / 20L;
-                player.sendOverlayMessage(Component.translatable("message.soulgrave.master_key.cooldown", seconds));
+                Players.overlay(player, Component.translatable("message.soulgrave.master_key.cooldown", seconds));
             } else {
-                player.sendOverlayMessage(Component.translatable("message.soulgrave.master_key.disabled"));
+                Players.overlay(player, Component.translatable("message.soulgrave.master_key.disabled"));
             }
             return false;
         }
         if (ItemConfig.masterKeyAuditLog()) {
             BlockPos p = be.getBlockPos();
             MasterKeyAudit.log(MasterKeyAudit.formatEntry(
-                    player.getGameProfile().name(), player.getUUID(), be.graveId(), be.owner(),
-                    player.level().dimension().identifier().toString(), p.getX(), p.getY(), p.getZ()));
+                    Players.name(player), player.getUUID(), be.graveId(), be.owner(),
+                    Ids.name(player.level().dimension()), p.getX(), p.getY(), p.getZ()));
         }
         return true;
     }

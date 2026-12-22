@@ -1,5 +1,6 @@
 package fr.matheo.soulgrave.block;
 
+import fr.matheo.soulgrave.compat.Players;
 import fr.matheo.soulgrave.item.KeyBinding;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -7,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -50,17 +50,17 @@ public final class GraveInteractions {
 
     /**
      * En survie le bloc est déjà indestructible. En créatif, seuls les opérateurs peuvent casser une tombe ;
-     * son contenu tombe alors au sol ({@link GraveBlockEntity#preRemoveSideEffects}).
+     * son contenu tombe alors au sol ({@link GraveBlockEntity#onRemoved}).
      */
     private static boolean beforeBreak(Level level, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity) {
         if (!(state.getBlock() instanceof GraveBlock)) {
             return true;
         }
-        if (player.isCreative() && player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+        if (player.isCreative() && Players.isOperator(player)) {
             return true;
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.sendOverlayMessage(Component.translatable("message.soulgrave.grave_unbreakable"));
+            Players.overlay(serverPlayer, Component.translatable("message.soulgrave.grave_unbreakable"));
         }
         return false;
     }

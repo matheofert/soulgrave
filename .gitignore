@@ -6,3 +6,7 @@ run/
 .vscode/
 out/
 *.log
+dist/
+logs/
+*.class
+hs_err_*.log
