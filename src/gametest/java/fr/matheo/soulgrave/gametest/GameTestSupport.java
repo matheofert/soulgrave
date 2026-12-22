@@ -2,13 +2,13 @@ package fr.matheo.soulgrave.gametest;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import fr.matheo.soulgrave.block.GraveBlockEntity;
 import fr.matheo.soulgrave.death.data.DeathPoint;
 import fr.matheo.soulgrave.death.data.DeathPointsData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -46,6 +46,11 @@ final class GameTestSupport {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         player.setPos(x, y, z);
+        // Un ServerPlayer est invulnérable à TOUT (même à kill) tant que son client n'a pas annoncé la fin du chargement
+        // (ServerPlayer#isInvulnerableTo -> connection.hasClientLoaded()). Le joueur factice n'a pas de client et le
+        // délai de secours (60 ticks) dépasse la durée des tests : on lui fait recevoir le paquet du vrai client.
+        new ServerboundPlayerLoadedPacket().handle(player.connection);
+        check(player.connection.hasClientLoaded(), "le joueur factice doit être marqué « client chargé »");
         return player;
     }
 
@@ -67,15 +72,35 @@ final class GameTestSupport {
         player.getInventory().setItem(1, new ItemStack(Items.DIRT, 64));
     }
 
-    /** Tue le joueur par la voie normale (déclenche le mixin de mort). */
+    /** Tue le joueur par la voie normale (déclenche le mixin de mort) et vérifie qu'il est réellement mort. */
     static void kill(ServerPlayer player) {
         player.kill((ServerLevel) player.level());
+        check(player.isDeadOrDying(), "kill() n'a pas tué le joueur factice " + describe(player));
+    }
+
+    /** État du joueur utile pour comprendre un échec. */
+    static String describe(ServerPlayer player) {
+        int stacks = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (!player.getInventory().getItem(i).isEmpty()) {
+                stacks++;
+            }
+        }
+        int points = DeathPointsData.get(((ServerLevel) player.level()).getServer()).list(player.getUUID()).size();
+        return "[mode=" + player.gameMode.getGameModeForPlayer()
+                + ", isDeadOrDying=" + player.isDeadOrDying()
+                + ", vie=" + player.getHealth()
+                + ", clientChargé=" + player.connection.hasClientLoaded()
+                + ", invulnérable=" + player.getAbilities().invulnerable
+                + ", piles restantes=" + stacks
+                + ", points de mort=" + points
+                + ", position=" + player.blockPosition() + "]";
     }
 
     /** Dernière tombe non récupérée du joueur, d'après les points de mort enregistrés. */
-    static GraveBlockEntity latestGrave(GameTestHelper helper, UUID owner) {
-        Optional<DeathPoint> point = DeathPointsData.get(helper.getLevel().getServer()).latest(owner);
-        check(point.isPresent(), "aucun point de mort enregistré : la tombe n'a pas été créée");
+    static GraveBlockEntity latestGrave(GameTestHelper helper, ServerPlayer owner) {
+        Optional<DeathPoint> point = DeathPointsData.get(helper.getLevel().getServer()).latest(owner.getUUID());
+        check(point.isPresent(), "aucun point de mort enregistré : la tombe n'a pas été créée " + describe(owner));
         ServerLevel level = helper.getLevel().getServer().getLevel(point.get().dimension());
         check(level != null, "dimension de la tombe introuvable");
         check(level.getBlockEntity(point.get().pos()) instanceof GraveBlockEntity, "pas de GraveBlockEntity en " + point.get().pos());

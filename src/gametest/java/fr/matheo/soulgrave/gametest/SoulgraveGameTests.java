@@ -50,7 +50,7 @@ public class SoulgraveGameTests {
 
         GameTestSupport.kill(player);
 
-        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, player.getUUID());
+        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, player);
         GameTestSupport.check(GameTestSupport.emptyInventory(player), "l'inventaire du joueur mort doit être vidé");
         GameTestSupport.check(GameTestSupport.countItem(grave.viewItems(), Items.DIRT) == 64, "la tombe doit contenir les 64 terres");
         GameTestSupport.check(grave.owner().equals(player.getUUID()), "propriétaire de la tombe");
@@ -64,7 +64,7 @@ public class SoulgraveGameTests {
         GameTestSupport.platform(helper, 6, 1);
         GameTestSupport.fill(dead);
         GameTestSupport.kill(dead);
-        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, dead.getUUID());
+        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, dead);
 
         // Le « nouveau corps » du propriétaire : même UUID, inventaire principal saturé => surplus au sol.
         ServerPlayer reborn = GameTestSupport.survivalPlayer(helper, 2, 2, 2);
@@ -90,7 +90,7 @@ public class SoulgraveGameTests {
         GameTestSupport.platform(helper, 6, 1);
         GameTestSupport.fill(dead);
         GameTestSupport.kill(dead);
-        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, dead.getUUID());
+        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, dead);
         long now = helper.getLevel().getGameTime();
         GameTestSupport.check(grave.isProtectedAt(now), "la tombe doit être protégée juste après la mort (config par défaut : 30 min)");
 
@@ -108,7 +108,7 @@ public class SoulgraveGameTests {
         GameTestSupport.platform(helper, 6, 1);
         GameTestSupport.fill(dead);
         GameTestSupport.kill(dead);
-        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, dead.getUUID());
+        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, dead);
         ServerLevel level = helper.getLevel();
 
         ServerPlayer friend = GameTestSupport.survivalPlayer(helper, 2, 2, 2);
@@ -138,7 +138,7 @@ public class SoulgraveGameTests {
         GameTestSupport.platform(helper, 6, 1);
         GameTestSupport.fill(dead);
         GameTestSupport.kill(dead);
-        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, dead.getUUID());
+        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, dead);
 
         ServerPlayer reborn = GameTestSupport.survivalPlayer(helper, 2, 2, 2);
         reborn.setUUID(dead.getUUID());
@@ -164,7 +164,7 @@ public class SoulgraveGameTests {
         GameTestSupport.fill(player);
         GameTestSupport.kill(player);
 
-        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, player.getUUID());
+        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, player);
         BlockPos pos = grave.getBlockPos();
         GameTestSupport.check(pos.getY() > level.getMinY(), "la tombe doit être au-dessus du fond du monde : " + pos);
         GameTestSupport.check(level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP),
@@ -188,7 +188,7 @@ public class SoulgraveGameTests {
         GameTestSupport.fill(player);
         GameTestSupport.kill(player);
 
-        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, player.getUUID());
+        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, player);
         BlockPos pos = grave.getBlockPos();
         GameTestSupport.check(!level.getFluidState(pos).is(net.minecraft.tags.FluidTags.LAVA), "la tombe ne doit pas être dans la lave : " + pos);
         GameTestSupport.check(!level.getBlockState(pos.below()).is(Blocks.LAVA), "la tombe ne doit pas être posée sur la lave : " + pos);
@@ -226,7 +226,7 @@ public class SoulgraveGameTests {
         GameTestSupport.platform(helper, 6, 1);
         GameTestSupport.fill(dead);
         GameTestSupport.kill(dead);
-        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, dead.getUUID());
+        GraveBlockEntity grave = GameTestSupport.latestGrave(helper, dead);
         ServerLevel level = helper.getLevel();
         BlockPos pos = grave.getBlockPos();
 

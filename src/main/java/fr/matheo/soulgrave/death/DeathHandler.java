@@ -79,7 +79,7 @@ public final class DeathHandler {
         try {
             handleDeath(player, level);
         } catch (RuntimeException e) {
-            Soulgrave.LOGGER.error("Tombe impossible pour {} : ce qui reste dans l'inventaire suit les règles vanilla.",
+            Soulgrave.LOGGER.error("[Soulgrave] Tombe impossible pour {} : ce qui reste dans l'inventaire suit les règles vanilla.",
                     player.getUUID(), e);
         }
     }
@@ -89,9 +89,14 @@ public final class DeathHandler {
         RegistryAccess registries = level.registryAccess();
         boolean keepInventory = level.getGameRules().get(GameRules.KEEP_INVENTORY);
         int shadowStep = highestArmorLevel(player, registries, SHADOW_STEP);
+        String name = player.getGameProfile().name();
+        Soulgrave.LOGGER.info("[Soulgrave] Mort reçue : {} (mode {}, keepInventory={}) en {} ({}).", name,
+                player.gameMode.getGameModeForPlayer(), keepInventory, player.blockPosition(),
+                level.dimension().identifier());
 
         if (keepInventory && config.respectKeepInventory() && !config.createGraveWithKeepInventory()) {
             storeSoulKeep(player, new SoulKeep(List.of(), 0, shadowStep));
+            Soulgrave.LOGGER.info("[Soulgrave] Pas de tombe pour {} : keepInventory actif et respecté par la config.", name);
             return;
         }
 
@@ -118,10 +123,13 @@ public final class DeathHandler {
         List<ItemStack> surplus = snapshot.extras.subList(capacity, snapshot.extras.size());
 
         GraveContents contents = new GraveContents(entries, graveXp);
+        Soulgrave.LOGGER.info("[Soulgrave] Collecte pour {} : {} pile(s) et {} XP pour la tombe, {} pile(s) liée(s) à l'âme, "
+                + "{} en surplus.", name, entries.size(), graveXp, snapshot.soulItems.size(), surplus.size());
         if (contents.isEmpty() && surplus.isEmpty()) {
             // Rien à enterrer (mort à répétition, par exemple) : pas de tombe vide.
             storeSoulKeep(player, new SoulKeep(snapshot.soulItems, siphonXp, shadowStep));
             clearPlayer(player, snapshot, siphonXp > 0);
+            Soulgrave.LOGGER.info("[Soulgrave] Pas de tombe pour {} : rien à enterrer.", name);
             return;
         }
 
@@ -129,12 +137,14 @@ public final class DeathHandler {
         boolean unguarded = totalArmorLevel(player, registries, UNGUARDED_GRAVE) > 0;
         UUID graveId = UUID.randomUUID();
         Optional<GravePlacer.Placement> placement = GravePlacer.find(player, level, stats.safetyRadius());
+        Soulgrave.LOGGER.debug("[Soulgrave] Emplacement trouvé pour {} : {}", name, placement);
         GraveBlockEntity grave = placement
                 .map(p -> placeGrave(p, player, graveId, contents, level, graveLevel, stats, now, unguarded))
                 .orElse(null);
         if (grave == null) {
             // Dernier recours : on ne vide que ce qui est mis en réserve, Minecraft dépose le reste au sol.
-            Soulgrave.LOGGER.warn("Aucun emplacement de tombe pour {} : objets laissés aux règles vanilla.", player.getUUID());
+            Soulgrave.LOGGER.warn("[Soulgrave] Pas de tombe pour {} ({}) : {}. Objets laissés aux règles vanilla.", name,
+                    player.getUUID(), placement.isEmpty() ? "aucun emplacement valide" : "écriture de la tombe échouée");
             snapshot.graveSlots.clear();
             // Les inventaires de mods ne sont pas vidés : leurs objets liés ne doivent donc pas être mis en réserve.
             snapshot.collected.clear();
@@ -157,6 +167,9 @@ public final class DeathHandler {
 
         points.add(player.getUUID(), new DeathPoint(graveId, player.getUUID(), graveWorld.dimension(), pos, now, graveLevel, false));
         points.incrementDeaths(player.getUUID());
+        Soulgrave.LOGGER.info("[Soulgrave] Tombe {} écrite pour {} en {} ({}){}, point de mort enregistré ({} au total).",
+                graveId, name, pos, graveWorld.dimension().identifier(), placement.get().fallback() ? " [repli]" : "",
+                points.list(player.getUUID()).size());
         announce(player, placement.get(), graveLevel, levelFor(player, points));
         AdvancementHelper.award(player, "first_grave");
     }
@@ -173,7 +186,7 @@ public final class DeathHandler {
         try {
             level.setBlock(pos, state, Block.UPDATE_ALL);
             if (!(level.getBlockEntity(pos) instanceof GraveBlockEntity created)) {
-                Soulgrave.LOGGER.error("Tombe refusée par le monde en {} ({}).", pos, level.dimension().identifier());
+                Soulgrave.LOGGER.error("[Soulgrave] Tombe refusée par le monde en {} ({}).", pos, level.dimension().identifier());
                 return null;
             }
             grave = created;
@@ -186,7 +199,7 @@ public final class DeathHandler {
             GraveBlock.scheduleExpiration(level, pos, grave);
             return grave;
         } catch (RuntimeException e) {
-            Soulgrave.LOGGER.error("Échec d'écriture de la tombe en {}.", pos, e);
+            Soulgrave.LOGGER.error("[Soulgrave] Échec d'écriture de la tombe en {}.", pos, e);
             if (grave != null) {
                 // L'inventaire est encore plein : on jette la copie, sinon tout existerait en double.
                 grave.claim();
