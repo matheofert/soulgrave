@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "id": "soulgrave:death_compass"
+    },
+    "title": {
+      "translate": "advancements.soulgrave.death_compass.title"
+    },
+    "description": {
+      "translate": "advancements.soulgrave.death_compass.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "soulgrave:death_compass"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "soulgrave:root"
+}

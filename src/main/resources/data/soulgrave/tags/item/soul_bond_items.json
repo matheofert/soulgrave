@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:enchantable/durability",
+    "#minecraft:enchantable/equippable",
+    "#minecraft:trimmable_armor",
+    "soulgrave:death_compass",
+    "soulgrave:recall_tablet"
+  ]
+}

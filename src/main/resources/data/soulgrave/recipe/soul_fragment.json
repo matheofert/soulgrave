@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:soul_sand",
+    "minecraft:soul_sand",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "soulgrave:soul_fragment",
+    "count": 2
+  }
+}

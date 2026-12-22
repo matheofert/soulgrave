@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "level=1": {
+      "model": "soulgrave:block/grave_level_1"
+    },
+    "level=2": {
+      "model": "soulgrave:block/grave_level_2"
+    },
+    "level=3": {
+      "model": "soulgrave:block/grave_level_3"
+    },
+    "level=4": {
+      "model": "soulgrave:block/grave_level_4"
+    },
+    "level=5": {
+      "model": "soulgrave:block/grave_level_5"
+    }
+  }
+}

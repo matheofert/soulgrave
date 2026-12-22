@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "soulgrave",
+	"version": "${version}",
+	"name": "Soulgrave",
+	"description": "À la mort, une tombe garde vos objets et votre expérience. / On death, a grave keeps your items and experience.",
+	"authors": [
+		"Mathéo"
+	],
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"fr.matheo.soulgrave.Soulgrave"
+		],
+		"client": [
+			"fr.matheo.soulgrave.SoulgraveClient"
+		]
+	},
+	"mixins": [
+		"soulgrave.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.0",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

@@ -1,0 +1,68 @@
+plugins {
+	// Depuis Minecraft 26.1 le jeu n'est plus obfusqué : plugin « net.fabricmc.fabric-loom » (sans remap),
+	// donc PAS de ligne « mappings » ni de « modImplementation ».
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+// Choix : un seul jeu de sources (src/main) pour le code commun ET client. Les classes client
+// (SoulgraveClient, network.client.*) ne sont jamais chargées sur serveur dédié (entrypoint « client »).
+
+loom {
+	mods {
+		"soulgrave" {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+// GameTests (lot E) : crée le jeu de sources « gametest » (src/gametest) avec son propre fabric.mod.json.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "soulgrave-gametest"
+		enableGameTests = true
+		enableClientGameTests = false
+		eula = true // Nécessaire au serveur de test ; vaut acceptation de l'EULA Minecraft.
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	// Seule dépendance obligatoire à l'exécution.
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Tests unitaires (JUnit 5 fourni par fabric-loader-junit).
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+}
+
+test {
+	useJUnitPlatform()
+}
+
+processResources {
+	def modVersion = project.version
+	inputs.property "version", modVersion
+
+	filesMatching("fabric.mod.json") {
+		expand "version": modVersion
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.encoding = 'UTF-8' // commentaires et messages accentués
+	it.options.release = 25
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}

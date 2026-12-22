@@ -1,0 +1,22 @@
+{
+  "description": {
+    "translate": "enchantment.soulgrave.soul_bond"
+  },
+  "supported_items": "#soulgrave:soul_bond_items",
+  "weight": 1,
+  "max_level": 4,
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 65,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 8,
+  "slots": [
+    "any"
+  ],
+  "exclusive_set": "#soulgrave:exclusive_set/soul_saving",
+  "effects": {}
+}

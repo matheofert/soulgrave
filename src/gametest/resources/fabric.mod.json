@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "soulgrave-gametest",
+	"version": "1.0.0",
+	"name": "Soulgrave GameTests",
+	"description": "GameTests du mod Soulgrave (non distribué).",
+	"authors": [ "Mathéo" ],
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"fr.matheo.soulgrave.gametest.SoulgraveGameTests"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.0",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*",
+		"soulgrave": "*"
+	}
+}

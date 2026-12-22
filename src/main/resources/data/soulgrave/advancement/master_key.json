@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "id": "soulgrave:master_key"
+    },
+    "title": {
+      "translate": "advancements.soulgrave.master_key.title"
+    },
+    "description": {
+      "translate": "advancements.soulgrave.master_key.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "soulgrave:master_key"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "soulgrave:engraved_key"
+}

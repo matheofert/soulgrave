@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "soulgrave:soul_fragment"
+    },
+    "title": {
+      "translate": "advancements.soulgrave.recovered.title"
+    },
+    "description": {
+      "translate": "advancements.soulgrave.recovered.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "soulgrave:first_grave"
+}

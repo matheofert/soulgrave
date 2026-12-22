@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "FEF",
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:stone_bricks",
+    "F": "soulgrave:soul_fragment",
+    "E": "minecraft:ender_pearl"
+  },
+  "result": {
+    "id": "soulgrave:recall_tablet",
+    "count": 1
+  }
+}

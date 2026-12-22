@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "soulgrave:grave"
+    },
+    "title": {
+      "translate": "advancements.soulgrave.first_grave.title"
+    },
+    "description": {
+      "translate": "advancements.soulgrave.first_grave.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "soulgrave:root"
+}
