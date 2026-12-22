@@ -22,8 +22,6 @@ public final class GraveLevels {
     private static final String DEFAULT_PARTICLE = "soulgrave:grave_ambient";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    private static volatile GraveLevels current = defaults();
-
     private final LevelStats[] stats = new LevelStats[MAX_LEVEL];
     /** Seuils d'accès par niveau (index 0 = niveau 1, toujours 0). */
     private final int[] requiredDeaths = new int[MAX_LEVEL];
@@ -138,6 +136,12 @@ public final class GraveLevels {
     private static final int[] DEF_DEATHS = {0, 3, 8, 15, 30};
     private static final int[] DEF_XP = {0, 10, 20, 30, 40};
     private static final int[] DEF_MINUTES = {0, 120, 600, 1800, 3600};
+
+    /**
+     * Table active. DOIT rester déclarée APRÈS DEF/DEF_DEATHS/DEF_XP/DEF_MINUTES : l'initialiseur appelle
+     * {@code defaults()} → {@code parse()}, qui lit ces tableaux (ordre textuel = ordre d'initialisation).
+     */
+    private static volatile GraveLevels current = defaults();
 
     /** Parse la table ; null ou entrée manquante/invalide => défaut. Garantit des seuils croissants. */
     static GraveLevels parse(JsonObject root) {

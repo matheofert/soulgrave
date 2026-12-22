@@ -26,14 +26,9 @@ jobs:
       - name: Générer le wrapper (si absent)
         run: test -f gradlew || gradle wrapper --gradle-version 9.5.1
 
-      # Compile le mod + lance les tests unitaires (JUnit).
-      - name: Build et tests unitaires
+      # `build` = compile + `test` (JUnit) + `runGameTest` (Loom/Fabric API l'attache à `check`).
+      - name: Build, tests unitaires et GameTests
         run: ./gradlew build --stacktrace
-
-      # GameTests Fabric (tâche à confirmer, voir docs/CHECKLIST_COMPILATION.md). Non bloquant au début.
-      - name: GameTests
-        continue-on-error: true
-        run: ./gradlew runGametest --stacktrace
 
       - name: Publier le jar
         uses: actions/upload-artifact@v4

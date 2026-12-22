@@ -147,3 +147,8 @@ Rien n'a été compilé ni exécuté. Tests purs : `src/test/java/fr/matheo/soul
 - `ServerLevel#getMinY()`, `Level#getFluidState`, `FluidTags.LAVA`, `BlockState#isFaceSturdy(BlockGetter, BlockPos, Direction)`, `ItemStack#is(Item)`, `Entity#getBoundingBox`, `ServerLevel#getEntitiesOfClass(Class, AABB)` : supposés inchangés.
 - Tests purs : `net.minecraft.SharedConstants.tryDetectVersion()` et `net.minecraft.server.Bootstrap.bootStrap()` (seulement `KeyBindingTest`, car `KeyBinding` initialise des codecs/`DataComponentType` Minecraft) : noms de classes/paquets supposés. Si `Bootstrap` échoue sous JUnit, supprimer `KeyBindingTest` ou le basculer en GameTest.
 - JUnit 5 : fourni par `fabric-loader-junit` (supposé, transitive) ; Gson et slf4j viennent du classpath Minecraft (supposé disponible à `testImplementation`, voir docs/TESTS.md).
+
+## CI
+- **Cause du NPE (GraveLevels)** : `current = defaults()` (l.25) s'exécutait dans `<clinit>` AVANT l'initialisation de `DEF`/`DEF_*` (déclarés l.131+) → `parse` lisait `DEF == null`. Corrigé : `current` déplacé après les tableaux. Autres classes auditées (SoulgraveConfig, ModRegistries, SoulKeep, KeyBinding…) : pas de cycle ni de lecture d'un static déclaré plus bas.
+- `./gradlew build` lance déjà `runGameTest` (attaché à `check` par Loom/Fabric API, d'après le log) ; étape redondante `runGametest` (mauvais nom de tâche) retirée de build.yml. `test` (JUnit) fait aussi partie de `build`. Si `runGameTest` n'était plus attaché : ajouter `./gradlew runGameTest`.
+- `makeMockServerPlayerInLevel()` (déprécié) remplacé par `helper.makeMockServerPlayer(GameType.SURVIVAL)` **[source /tmp/ref/p262.md, signature à vérifier]** ; `setGameMode` conservé. Vérifier que le joueur est bien ajouté au monde.
