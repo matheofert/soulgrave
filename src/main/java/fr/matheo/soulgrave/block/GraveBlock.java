@@ -14,6 +14,7 @@ import fr.matheo.soulgrave.item.KeyAccess;
 import fr.matheo.soulgrave.item.KeyBinding;
 import fr.matheo.soulgrave.network.ModNetwork;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -24,15 +25,24 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 //? if <26.3 {
 import net.minecraft.world.level.block.BaseEntityBlock;
 //?}
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Bloc de tombe. Incassable à la main, insensible aux explosions et aux pistons (propriétés définies dans
@@ -44,9 +54,21 @@ public class GraveBlock extends StoredBlock {
     public static final MapCodec<GraveBlock> CODEC = simpleCodec(GraveBlock::new);
     //?}
 
+    /** Côté vers lequel regarde la face avant. Type commun : en 1.21.1, {@code DirectionProperty} en hérite. */
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+
+    // Socle (0..3) et stèle (3..16) ; la stèle est à l'arrière, à l'opposé de FACING.
+    private static final VoxelShape BASE = Block.box(0, 0, 0, 16, 3, 16);
+    private static final VoxelShape SHAPE_NORTH = Shapes.or(BASE, Block.box(2, 3, 10, 14, 16, 15));
+    private static final VoxelShape SHAPE_SOUTH = Shapes.or(BASE, Block.box(2, 3, 1, 14, 16, 6));
+    private static final VoxelShape SHAPE_EAST = Shapes.or(BASE, Block.box(1, 3, 2, 6, 16, 14));
+    private static final VoxelShape SHAPE_WEST = Shapes.or(BASE, Block.box(10, 3, 2, 15, 16, 14));
+
     public GraveBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(GraveLevelProperty.LEVEL, GraveLevelProperty.MIN));
+        registerDefaultState(stateDefinition.any()
+                .setValue(GraveLevelProperty.LEVEL, GraveLevelProperty.MIN)
+                .setValue(FACING, Direction.NORTH));
     }
 
     //? if <26.3 {
@@ -58,7 +80,36 @@ public class GraveBlock extends StoredBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(GraveLevelProperty.LEVEL);
+        builder.add(GraveLevelProperty.LEVEL, FACING);
+    }
+
+    // ------------------------------------------------------------------ Orientation et forme
+
+    /** Pose à la main (créatif) : la face avant regarde le joueur. */
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    /** Sert aussi de forme de collision (comportement par défaut). */
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return switch (state.getValue(FACING)) {
+            case SOUTH -> SHAPE_SOUTH;
+            case EAST -> SHAPE_EAST;
+            case WEST -> SHAPE_WEST;
+            default -> SHAPE_NORTH;
+        };
     }
 
     @Override

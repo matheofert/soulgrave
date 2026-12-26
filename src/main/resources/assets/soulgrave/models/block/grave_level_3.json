@@ -1,6 +1,239 @@
 {
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "soulgrave:block/grave_level_3"
-  }
+  "credit": "Soulgrave - création originale",
+  "textures": {"0": "soulgrave:block/grave_level_3", "1": "soulgrave:block/grave_level_3_b", "particle": "soulgrave:block/grave_level_3"},
+  "elements": [
+    {
+      "name": "marche_basse",
+      "from": [0, 0, 0],
+      "to": [16, 1, 16],
+      "faces": {
+        "north": {"uv": [7.5, 3, 15.5, 3.5], "texture": "#0", "cullface": "north"},
+        "south": {"uv": [7.5, 3, 15.5, 3.5], "texture": "#0", "cullface": "south"},
+        "west": {"uv": [7.5, 3, 15.5, 3.5], "texture": "#0", "cullface": "west"},
+        "east": {"uv": [7.5, 3, 15.5, 3.5], "texture": "#0", "cullface": "east"},
+        "up": {"uv": [0, 0, 8, 8], "texture": "#0"},
+        "down": {"uv": [8, 0, 16, 8], "texture": "#0", "cullface": "down"}
+      }
+    },
+    {
+      "name": "marche_haute",
+      "from": [1, 1, 1],
+      "to": [15, 2, 15.5],
+      "faces": {
+        "north": {"uv": [8.5, 0.5, 15.5, 1], "texture": "#0"},
+        "south": {"uv": [8.5, 0.5, 15.5, 1], "texture": "#0"},
+        "west": {"uv": [7.5, 3, 14.75, 3.5], "texture": "#0"},
+        "east": {"uv": [7.5, 3, 14.75, 3.5], "texture": "#0"},
+        "up": {"uv": [0, 8, 7, 15.25], "texture": "#0"}
+      }
+    },
+    {
+      "name": "couvercle",
+      "from": [4, 2, 2],
+      "to": [12, 3, 9],
+      "faces": {
+        "north": {"uv": [8.5, 0.5, 12.5, 1], "texture": "#0"},
+        "south": {"uv": [8.5, 0.5, 12.5, 1], "texture": "#0"},
+        "west": {"uv": [8.5, 0.5, 12, 1], "texture": "#0"},
+        "east": {"uv": [8.5, 0.5, 12, 1], "texture": "#0"},
+        "up": {"uv": [7, 0, 11, 3.5], "texture": "#1"}
+      }
+    },
+    {
+      "name": "socle",
+      "from": [2, 2, 10],
+      "to": [14, 4, 15],
+      "faces": {
+        "north": {"uv": [4, 6, 10, 7], "texture": "#1"},
+        "south": {"uv": [10, 6.5, 16, 7.5], "texture": "#1"},
+        "west": {"uv": [0, 7, 2.5, 8], "texture": "#1"},
+        "east": {"uv": [2.5, 7, 5, 8], "texture": "#1"},
+        "up": {"uv": [7, 3.5, 13, 6], "texture": "#1"}
+      }
+    },
+    {
+      "name": "corps",
+      "from": [3, 4, 11],
+      "to": [13, 12, 14.5],
+      "faces": {
+        "north": {"uv": [7, 8, 12, 12], "texture": "#0"},
+        "south": {"uv": [7, 12, 12, 16], "texture": "#0"}
+      }
+    },
+    {
+      "name": "arche_1",
+      "from": [4, 12, 11],
+      "to": [12, 13, 14.5],
+      "faces": {
+        "north": {"uv": [2, 9.5, 6, 10], "texture": "#0"},
+        "south": {"uv": [6.5, 13, 10.5, 13.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "arche_2",
+      "from": [5, 13, 11],
+      "to": [11, 14, 14.5],
+      "faces": {
+        "north": {"uv": [8.5, 0.5, 11.5, 1], "texture": "#0"},
+        "south": {"uv": [12, 1, 15, 1.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "cadre_gauche",
+      "from": [12, 4, 10],
+      "to": [14, 12, 15],
+      "faces": {
+        "north": {"uv": [14.5, 8, 15.5, 12], "texture": "#0"},
+        "south": {"uv": [14.5, 12, 15.5, 16], "texture": "#0"},
+        "west": {"uv": [12, 8, 14.5, 12], "texture": "#0"},
+        "east": {"uv": [12, 12, 14.5, 16], "texture": "#0"},
+        "up": {"uv": [15, 0, 16, 2.5], "texture": "#1"}
+      }
+    },
+    {
+      "name": "cadre_droit",
+      "from": [2, 4, 10],
+      "to": [4, 12, 15],
+      "faces": {
+        "north": {"uv": [5, 0, 6, 4], "texture": "#1"},
+        "south": {"uv": [6, 0, 7, 4], "texture": "#1"},
+        "west": {"uv": [0, 0, 2.5, 4], "texture": "#1"},
+        "east": {"uv": [2.5, 0, 5, 4], "texture": "#1"},
+        "up": {"uv": [12.5, 7.5, 13.5, 10], "texture": "#0"}
+      }
+    },
+    {
+      "name": "cintre_gauche",
+      "from": [11, 12, 10],
+      "to": [13, 14, 15],
+      "faces": {
+        "north": {"uv": [5, 0, 6, 1], "texture": "#1"},
+        "south": {"uv": [13.5, 12, 14.5, 13], "texture": "#0"},
+        "west": {"uv": [12, 7.5, 14.5, 8.5], "texture": "#0"},
+        "east": {"uv": [5, 7, 7.5, 8], "texture": "#1"},
+        "up": {"uv": [0, 4, 1, 6.5], "texture": "#1"},
+        "down": {"uv": [12.5, 7.5, 13.5, 10], "texture": "#0"}
+      }
+    },
+    {
+      "name": "cintre_droit",
+      "from": [3, 12, 10],
+      "to": [5, 14, 15],
+      "faces": {
+        "north": {"uv": [13.5, 12, 14.5, 13], "texture": "#0"},
+        "south": {"uv": [5, 0, 6, 1], "texture": "#1"},
+        "west": {"uv": [7.5, 7, 10, 8], "texture": "#1"},
+        "east": {"uv": [12, 7.5, 14.5, 8.5], "texture": "#0"},
+        "up": {"uv": [15, 0, 16, 2.5], "texture": "#1"},
+        "down": {"uv": [1, 4, 2, 6.5], "texture": "#1"}
+      }
+    },
+    {
+      "name": "cintre_haut",
+      "from": [5, 14, 10],
+      "to": [11, 15, 15],
+      "faces": {
+        "north": {"uv": [0, 15.5, 3, 16], "texture": "#0"},
+        "south": {"uv": [0, 15.5, 3, 16], "texture": "#0"},
+        "west": {"uv": [8.5, 7.5, 11, 8], "texture": "#0"},
+        "east": {"uv": [3, 15.5, 5.5, 16], "texture": "#0"},
+        "up": {"uv": [12, 0, 15, 2.5], "texture": "#1"},
+        "down": {"uv": [13, 2.5, 16, 5], "texture": "#1"}
+      }
+    },
+    {
+      "name": "clef",
+      "from": [7, 13.5, 9.5],
+      "to": [9, 16, 15.25],
+      "faces": {
+        "north": {"uv": [5, 4, 6, 5.25], "texture": "#1"},
+        "south": {"uv": [6, 4, 7, 5.25], "texture": "#1"},
+        "west": {"uv": [2, 4, 4.875, 5.25], "texture": "#1"},
+        "east": {"uv": [13, 5, 15.875, 6.25], "texture": "#1"},
+        "up": {"uv": [11, 0, 12, 2.875], "texture": "#1", "cullface": "up"},
+        "down": {"uv": [11, 0, 12, 2.875], "texture": "#1"}
+      }
+    },
+    {
+      "name": "bougie",
+      "from": [13, 2, 3],
+      "to": [15, 5, 5],
+      "faces": {
+        "north": {"uv": [2, 5.5, 3, 7], "texture": "#1"},
+        "south": {"uv": [2, 5.5, 3, 7], "texture": "#1"},
+        "west": {"uv": [2, 5.5, 3, 7], "texture": "#1"},
+        "east": {"uv": [3, 5.5, 4, 7], "texture": "#1"},
+        "up": {"uv": [12, 2.5, 13, 3.5], "texture": "#1"}
+      }
+    },
+    {
+      "name": "flamme",
+      "from": [13.5, 5, 3.5],
+      "to": [14.5, 7, 4.5],
+      "shade": false,
+      "faces": {
+        "north": {"uv": [9.5, 9.5, 10, 10.5], "texture": "#0"},
+        "south": {"uv": [9.5, 9.5, 10, 10.5], "texture": "#0"},
+        "west": {"uv": [9.5, 9.5, 10, 10.5], "texture": "#0"},
+        "east": {"uv": [9.5, 9.5, 10, 10.5], "texture": "#0"},
+        "up": {"uv": [9, 9, 9.5, 9.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "bougie",
+      "from": [12.5, 2, 6],
+      "to": [14.5, 4, 8],
+      "faces": {
+        "north": {"uv": [10, 7.5, 11, 8.5], "texture": "#1"},
+        "south": {"uv": [2, 6, 3, 7], "texture": "#1"},
+        "west": {"uv": [2, 6, 3, 7], "texture": "#1"},
+        "east": {"uv": [2, 6, 3, 7], "texture": "#1"},
+        "up": {"uv": [12, 2.5, 13, 3.5], "texture": "#1"}
+      }
+    },
+    {
+      "name": "flamme",
+      "from": [13, 4, 6.5],
+      "to": [14, 6, 7.5],
+      "shade": false,
+      "faces": {
+        "north": {"uv": [9.5, 9.5, 10, 10.5], "texture": "#0"},
+        "south": {"uv": [9.5, 9.5, 10, 10.5], "texture": "#0"},
+        "west": {"uv": [9.5, 9.5, 10, 10.5], "texture": "#0"},
+        "east": {"uv": [9.5, 9.5, 10, 10.5], "texture": "#0"},
+        "up": {"uv": [9, 9, 9.5, 9.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "bougie",
+      "from": [1.5, 2, 4],
+      "to": [3.5, 4, 6],
+      "faces": {
+        "north": {"uv": [10, 7.5, 11, 8.5], "texture": "#1"},
+        "south": {"uv": [2, 6, 3, 7], "texture": "#1"},
+        "west": {"uv": [2, 6, 3, 7], "texture": "#1"},
+        "east": {"uv": [2, 6, 3, 7], "texture": "#1"},
+        "up": {"uv": [12, 2.5, 13, 3.5], "texture": "#1"}
+      }
+    },
+    {
+      "name": "flamme",
+      "from": [2, 4, 4.5],
+      "to": [3, 6, 5.5],
+      "shade": false,
+      "faces": {
+        "north": {"uv": [9.5, 9.5, 10, 10.5], "texture": "#0"},
+        "south": {"uv": [9.5, 9.5, 10, 10.5], "texture": "#0"},
+        "west": {"uv": [9.5, 9.5, 10, 10.5], "texture": "#0"},
+        "east": {"uv": [9.5, 9.5, 10, 10.5], "texture": "#0"},
+        "up": {"uv": [9, 9, 9.5, 9.5], "texture": "#0"}
+      }
+    }
+  ],
+  "groups": [
+    {"name": "dalle", "origin": [8, 8, 8], "color": 0, "children": [0, 1, 2]},
+    {"name": "stele", "origin": [8, 8, 8], "color": 1, "children": [3, 4, 5, 6]},
+    {"name": "encadrement", "origin": [8, 8, 8], "color": 2, "children": [7, 8, 9, 10, 11, 12]},
+    {"name": "bougies", "origin": [8, 8, 8], "color": 3, "children": [13, 14, 15, 16, 17, 18]}
+  ]
 }

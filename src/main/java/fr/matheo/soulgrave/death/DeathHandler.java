@@ -183,7 +183,9 @@ public final class DeathHandler {
         ServerLevel level = placement.level();
         BlockPos pos = placement.pos();
         BlockState state = ModRegistries.GRAVE_BLOCK.defaultBlockState()
-                .setValue(GraveLevelProperty.LEVEL, GraveLevelProperty.clamp(graveLevel));
+                .setValue(GraveLevelProperty.LEVEL, GraveLevelProperty.clamp(graveLevel))
+                // La face avant regarde le joueur tel qu'il était tourné au moment de la mort.
+                .setValue(GraveBlock.FACING, player.getDirection().getOpposite());
         GraveBlockEntity grave = null;
         try {
             level.setBlock(pos, state, Block.UPDATE_ALL);

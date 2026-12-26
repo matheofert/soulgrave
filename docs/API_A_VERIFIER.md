@@ -177,13 +177,15 @@ Rien n'a été compilé ni exécuté. Tests purs : `src/test/java/fr/matheo/soul
 - **Non compilé** : `settings.gradle.kts`, `stonecutter.gradle.kts`, `build.gradle.kts`, `gradle.properties` sont copiés de Kaldrith (Stonecutter 0.10.1, loom-back-compat 0.3, Loom 1.19-SNAPSHOT, Loader 0.20.1, Gradle 9.8.2) puis adaptés (Groovy → Kotlin DSL). Le 26.2 passait avant en Groovy avec Loom 1.17-SNAPSHOT / Loader 0.19.3 / Gradle 9.5.1 : ces trois versions changent pour 26.2 (réglage de Kaldrith) ; si 26.2 régresse, remettre `loomx.loom_version=1.17-SNAPSHOT` et `loader_version=0.19.3` dans `gradle.properties`, Gradle 9.5.1 dans la CI.
 - `fabricApi { configureTests { createSourceSet = true … } }` en Kotlin DSL : suppose des propriétés assignables avec `=` (marche pour `Property<T>` et setters, Gradle 9). Kaldrith crée plutôt le sourceSet `gametest` + une run `gametest` à la main ; à imiter si `configureTests` ne résout pas. Pas de source de Loom lue ici.
 - Stonecutter et `src/gametest` : on suppose (comme Kaldrith) que tous les sourceSets d'un nœud pointent vers `src/<set>` de la racine ; `processGametestResources` est le nom attendu de la tâche créée par `createSourceSet` (le filtre `minecraft` du gametest ne s'applique pas sinon → `~26.2` resterait sur 26.3/26.1.2).
-- Overlay `versions/<mc>/src/main/resources` : on suppose que Stonecutter ne redéfinit pas les `srcDirs` après notre ajout et que `file` (FileCopyDetails) est le fichier source réel ; sinon l'exclusion « base remplacée par overlay » ne s'applique pas (symptôme : « Entry … is a duplicate »).
+- **Overlay (correctif CI « Entry … is a duplicate »)** : l'overlay n'est plus un srcDir de `main` mais un `from(overlayRoot)` de `processResources` (après la base) ; la base est filtrée par `sourceSets["main"].resources.exclude(Spec…)` (chemins de l'overlay + `assets/soulgrave/items/` pour 1.21.1) et `duplicatesStrategy = INCLUDE` sert de filet. Non compilé ; `Spec`/`FileTreeElement` supposés importés par défaut en Kotlin DSL.
+- (ancien, remplacé) Overlay `versions/<mc>/src/main/resources` : on suppose que Stonecutter ne redéfinit pas les `srcDirs` après notre ajout et que `file` (FileCopyDetails) est le fichier source réel ; sinon l'exclusion « base remplacée par overlay » ne s'applique pas (symptôme : « Entry … is a duplicate »).
 - `dependencies { "modImplementation"(…) }` sur 26.x : fourni par loom-back-compat (Kaldrith l'utilise partout) ; `loomx.applyMojangMappings()` no-op en 26.x. `collectJar` utilise `remapJar` en 1.21.x, `jar` en 26.x.
 - Gradle en JDK 25 pour les nœuds 1.21.x (le plan évoquait JDK 21) : Kaldrith compile ainsi (`options.release = 21`), et Loom peut refuser un Gradle < 25 pour le nœud 26.2 toujours chargé ; `java: 21` de la matrice ne sert qu'à installer un JDK 21 supplémentaire.
 - Versions Fabric API : 26.3 = 0.170.0+26.3 (plan, non revérifiée) ; 26.2 = 0.155.2 (ancien build) alors que Kaldrith utilise 0.161.1 ; 26.1.2 = 0.155.4 (Kaldrith, le plan cite 0.155.5). Loader min 0.16.0 pour 1.21.x : à ajuster si Fabric API 1.21.11 exige plus (il le déclare lui-même).
 - `fabric-loader-junit:0.20.1` sur nœuds 1.21.x (tâche `test`) : non testé ; le source set `test` est compilé sur tous les nœuds (src/test peut exiger des `//? if`).
 - Version de jar `1.0.0+<mc>` (changement vs `1.0.0` : nom du jar et champ `version` de `fabric.mod.json`).
 - (retiré) `org.jetbrains:annotations` : n'est plus utilisé par `src/`.
+- **Typage Kotlin (CI)** : les deux `filter(Transformer<String?, String> { it!!… })` (mixins.json, gametest fabric.mod.json) remplacent `Transformer<String, String>` (erreur de type). `runDir("../../run/…")` (lignes 55-56) laissé tel quel : identique à Kaldrith (lignes 50-51, qui compile). Non recompilé ici ; si le CI le signale encore comme déprécié, supprimer ces 2 lignes (cosmétiques).
 
 ## Multi-version : code
 Détail, sources et confiance par API : `docs/MULTIVERSION_CODE.md`. Rien n'a été compilé avec le vrai jeu (seulement contre des ébauches écrites d'après les signatures lues).
@@ -194,3 +196,11 @@ Détail, sources et confiance par API : `docs/MULTIVERSION_CODE.md`. Rien n'a é
 - **26.3** : `HolderLookup.Provider#getOrThrow(ResourceKey<LootTable>)` pendant `LootTableEvents.MODIFY` (vu dans le test de Fabric API 26.3).
 - **Mise à jour d'un monde** : objets d'une tombe non convertis par Minecraft entre versions ; récupérer les tombes avant de changer de version (à mettre dans le README).
 - **Stonecutter** : aucun commentaire `/* */` dans une branche conditionnelle active, pour éviter les commentaires imbriqués ; garder cette règle.
+
+## Orientation et hitbox
+Non compilé. Aucune condition Stonecutter ajoutée.
+- `EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING` : en 1.21.1 le champ est un `DirectionProperty` (sous-type, de mémoire) ; classe supprimée en 1.21.2 (primer NeoForge 1.21.2).
+- `rotate`, `mirror`, `getShape` en `protected`, `getStateForPlacement` en `public`, `Block.box`, `Shapes.or`, `Entity#getDirection` : de mémoire, sauf `mirror` / `Mirror#getRotation` lus dans le patch NeoForge 26.3 de `ChestBlock`.
+- La tombe n'a plus de face supérieure pleine : une nouvelle tombe ne se pose plus sur une tombe, et la tablette de rappel (vérification activée) n'arrive plus juste au-dessus mais à côté.
+- L'eau et la lave ne la remplacent pas tant que la forme occupe la boîte 16×16×16 (bloc « solide », de mémoire). Elle ne fait plus suffoquer. À vérifier en jeu.
+- Boussole < 1.21.4 : déjà enregistrée dans `ClientCompat`. `ItemProperties.register` est bien élargi par Fabric API (branche 1.21.1, `fabric-transitive-access-wideners-v1.accesswidener`, lu) ; constructeur public de `CompassItemPropertyFunction` et `CompassTarget` : de mémoire.

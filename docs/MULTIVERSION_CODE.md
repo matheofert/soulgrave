@@ -63,6 +63,7 @@ ses branches 1.21.x ont servi de piste, pas de preuve.
 | `Block#codec`, `simpleCodec` | 26.3 | supprimés | M, N | haute |
 | `PushReaction.BLOCK` → `IMMOVEABLE` | 26.3 | renommage | M (N pour les valeurs voisines) | haute |
 | `NestedLootTable.lootTableReference(ResourceKey)` → `(Holder)` | 26.3 | la table est cherchée dans `registries` | F (test Fabric 26.3), N, M | haute |
+| `FACING` (`DirectionProperty` en 1.21.1, `EnumProperty<Direction>` ensuite) | 1.21.2 | aucune condition : déclaré en `EnumProperty<Direction>` | M | haute |
 | `BaseEntityBlock#getRenderShape` | 1.21.1 et peut-être 1.21.4 | invisible par défaut : redéfini en `MODEL` avant 26.1 | P (redéfinition présente) ; valeur `INVISIBLE` : S | moyenne |
 
 Sans changement constaté : `LootTableEvents.MODIFY` (v3), attachements Fabric (persistants, avec registres), `COPY_FROM`, `AFTER_RESPAWN`, `UseBlockCallback`,

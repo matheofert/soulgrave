@@ -1,19 +1,24 @@
 {
   "variants": {
-    "level=1": {
-      "model": "soulgrave:block/grave_level_1"
-    },
-    "level=2": {
-      "model": "soulgrave:block/grave_level_2"
-    },
-    "level=3": {
-      "model": "soulgrave:block/grave_level_3"
-    },
-    "level=4": {
-      "model": "soulgrave:block/grave_level_4"
-    },
-    "level=5": {
-      "model": "soulgrave:block/grave_level_5"
-    }
+    "facing=north,level=1": {"model": "soulgrave:block/grave_level_1"},
+    "facing=north,level=2": {"model": "soulgrave:block/grave_level_2"},
+    "facing=north,level=3": {"model": "soulgrave:block/grave_level_3"},
+    "facing=north,level=4": {"model": "soulgrave:block/grave_level_4"},
+    "facing=north,level=5": {"model": "soulgrave:block/grave_level_5"},
+    "facing=south,level=1": {"model": "soulgrave:block/grave_level_1", "y": 180},
+    "facing=south,level=2": {"model": "soulgrave:block/grave_level_2", "y": 180},
+    "facing=south,level=3": {"model": "soulgrave:block/grave_level_3", "y": 180},
+    "facing=south,level=4": {"model": "soulgrave:block/grave_level_4", "y": 180},
+    "facing=south,level=5": {"model": "soulgrave:block/grave_level_5", "y": 180},
+    "facing=east,level=1": {"model": "soulgrave:block/grave_level_1", "y": 90},
+    "facing=east,level=2": {"model": "soulgrave:block/grave_level_2", "y": 90},
+    "facing=east,level=3": {"model": "soulgrave:block/grave_level_3", "y": 90},
+    "facing=east,level=4": {"model": "soulgrave:block/grave_level_4", "y": 90},
+    "facing=east,level=5": {"model": "soulgrave:block/grave_level_5", "y": 90},
+    "facing=west,level=1": {"model": "soulgrave:block/grave_level_1", "y": 270},
+    "facing=west,level=2": {"model": "soulgrave:block/grave_level_2", "y": 270},
+    "facing=west,level=3": {"model": "soulgrave:block/grave_level_3", "y": 270},
+    "facing=west,level=4": {"model": "soulgrave:block/grave_level_4", "y": 270},
+    "facing=west,level=5": {"model": "soulgrave:block/grave_level_5", "y": 270}
   }
 }

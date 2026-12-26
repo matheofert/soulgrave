@@ -1,6 +1,83 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "soulgrave:item/recall_tablet"
-  }
+  "credit": "Soulgrave - création originale",
+  "textures": {"0": "soulgrave:item/recall_tablet", "particle": "soulgrave:item/recall_tablet"},
+  "gui_light": "front",
+  "elements": [
+    {
+      "name": "corps",
+      "from": [3, 3, 6.5],
+      "to": [13, 12, 9.5],
+      "faces": {
+        "north": {"uv": [0, 0, 5, 4.5], "texture": "#0"},
+        "south": {"uv": [5, 0, 10, 4.5], "texture": "#0"},
+        "west": {"uv": [10, 0, 11.5, 4.5], "texture": "#0"},
+        "east": {"uv": [11.5, 0, 13, 4.5], "texture": "#0"},
+        "up": {"uv": [0, 4.5, 5, 6], "texture": "#0"},
+        "down": {"uv": [5, 4.5, 10, 6], "texture": "#0"}
+      }
+    },
+    {
+      "name": "pied",
+      "from": [3, 1, 6.5],
+      "to": [11, 3, 9.5],
+      "faces": {
+        "north": {"uv": [4, 6, 8, 7], "texture": "#0"},
+        "south": {"uv": [8, 6, 12, 7], "texture": "#0"},
+        "west": {"uv": [13, 1.5, 14.5, 2.5], "texture": "#0"},
+        "east": {"uv": [8, 5, 9.5, 6], "texture": "#0"},
+        "down": {"uv": [10, 4.5, 14, 6], "texture": "#0"}
+      }
+    },
+    {
+      "name": "epaule",
+      "from": [4, 12, 6.5],
+      "to": [12, 14, 9.5],
+      "faces": {
+        "north": {"uv": [12, 6, 16, 7], "texture": "#0"},
+        "south": {"uv": [4, 7, 8, 8], "texture": "#0"},
+        "west": {"uv": [14.5, 1.5, 16, 2.5], "texture": "#0"},
+        "east": {"uv": [14.5, 1.5, 16, 2.5], "texture": "#0"},
+        "up": {"uv": [0, 6, 4, 7.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "sommet",
+      "from": [6, 14, 6.5],
+      "to": [11, 15, 9.5],
+      "faces": {
+        "north": {"uv": [13, 0, 15.5, 0.5], "texture": "#0"},
+        "south": {"uv": [13, 0, 15.5, 0.5], "texture": "#0"},
+        "west": {"uv": [13.5, 1, 15, 1.5], "texture": "#0"},
+        "east": {"uv": [13.5, 1, 15, 1.5], "texture": "#0"},
+        "up": {"uv": [13, 0, 15.5, 1.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "eclat",
+      "from": [11.5, 0.5, 7],
+      "to": [13.5, 2.5, 9],
+      "rotation": {"angle": 22.5, "axis": "z", "origin": [12.5, 1.5, 8]},
+      "faces": {
+        "north": {"uv": [10.5, 0, 11.5, 1], "texture": "#0"},
+        "south": {"uv": [10.5, 0, 11.5, 1], "texture": "#0"},
+        "west": {"uv": [10.5, 0, 11.5, 1], "texture": "#0"},
+        "east": {"uv": [10.5, 0, 11.5, 1], "texture": "#0"},
+        "up": {"uv": [10.5, 0, 11.5, 1], "texture": "#0"},
+        "down": {"uv": [10.5, 0, 11.5, 1], "texture": "#0"}
+      }
+    }
+  ],
+  "display": {
+    "gui": {"rotation": [12, -22, 0], "translation": [-0.2, 0.1, 0], "scale": [0.98, 0.98, 0.98]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+    "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+    "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.55, 0.55, 0.55]},
+    "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.55, 0.55, 0.55]},
+    "firstperson_righthand": {"rotation": [-20, -20, 0], "translation": [-1.5, 5, 0], "scale": [0.55, 0.55, 0.55]},
+    "firstperson_lefthand": {"rotation": [-20, -20, 0], "translation": [-1.5, 5, 0], "scale": [0.55, 0.55, 0.55]}
+  },
+  "groups": [
+    {"name": "pierre", "origin": [8, 8, 8], "color": 0, "children": [0, 1, 2, 3]},
+    {"name": "eclat", "origin": [8, 8, 8], "color": 1, "children": [4]}
+  ]
 }

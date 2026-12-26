@@ -1,6 +1,185 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "soulgrave:item/grave_key"
-  }
+  "credit": "Soulgrave - création originale",
+  "textures": {"0": "soulgrave:item/grave_key", "particle": "soulgrave:item/grave_key"},
+  "gui_light": "front",
+  "elements": [
+    {
+      "name": "anneau_bas",
+      "from": [6, -1, 7],
+      "to": [10, 0, 9],
+      "faces": {
+        "north": {"uv": [13.5, 0.5, 15.5, 1], "texture": "#0"},
+        "south": {"uv": [13.5, 0.5, 15.5, 1], "texture": "#0"},
+        "west": {"uv": [6.5, 0, 7.5, 0.5], "texture": "#0"},
+        "east": {"uv": [6.5, 0, 7.5, 0.5], "texture": "#0"},
+        "down": {"uv": [13.5, 0, 15.5, 1], "texture": "#0"}
+      }
+    },
+    {
+      "name": "anneau_bas_2",
+      "from": [5, 0, 7],
+      "to": [11, 1, 9],
+      "faces": {
+        "north": {"uv": [10.5, 2, 13.5, 2.5], "texture": "#0"},
+        "south": {"uv": [10.5, 2, 13.5, 2.5], "texture": "#0"},
+        "west": {"uv": [6.5, 0, 7.5, 0.5], "texture": "#0"},
+        "east": {"uv": [6.5, 0, 7.5, 0.5], "texture": "#0"},
+        "up": {"uv": [10.5, 0, 13.5, 1], "texture": "#0"},
+        "down": {"uv": [10.5, 1, 13.5, 2], "texture": "#0"}
+      }
+    },
+    {
+      "name": "anneau_haut_2",
+      "from": [5, 5, 7],
+      "to": [11, 6, 9],
+      "faces": {
+        "north": {"uv": [6.5, 2.5, 9.5, 3], "texture": "#0"},
+        "south": {"uv": [6.5, 2.5, 9.5, 3], "texture": "#0"},
+        "west": {"uv": [6.5, 0, 7.5, 0.5], "texture": "#0"},
+        "east": {"uv": [6.5, 0, 7.5, 0.5], "texture": "#0"},
+        "up": {"uv": [10.5, 0.5, 13.5, 1.5], "texture": "#0"},
+        "down": {"uv": [10.5, 0, 13.5, 1], "texture": "#0"}
+      }
+    },
+    {
+      "name": "anneau_haut",
+      "from": [6, 6, 7],
+      "to": [10, 7, 9],
+      "faces": {
+        "north": {"uv": [12, 0.5, 14, 1], "texture": "#0"},
+        "south": {"uv": [12, 0.5, 14, 1], "texture": "#0"},
+        "west": {"uv": [6.5, 0, 7.5, 0.5], "texture": "#0"},
+        "east": {"uv": [6.5, 0, 7.5, 0.5], "texture": "#0"},
+        "up": {"uv": [10.5, 0.5, 12.5, 1.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "anneau_gauche",
+      "from": [4, 1, 7],
+      "to": [6, 5, 9],
+      "faces": {
+        "north": {"uv": [3.5, 0, 4.5, 2], "texture": "#0"},
+        "south": {"uv": [4.5, 0, 5.5, 2], "texture": "#0"},
+        "west": {"uv": [5.5, 0, 6.5, 2], "texture": "#0"},
+        "east": {"uv": [6.5, 0, 7.5, 2], "texture": "#0"},
+        "up": {"uv": [10.5, 0, 11.5, 1], "texture": "#0"},
+        "down": {"uv": [10.5, 0, 11.5, 1], "texture": "#0"}
+      }
+    },
+    {
+      "name": "anneau_droit",
+      "from": [10, 1, 7],
+      "to": [12, 5, 9],
+      "faces": {
+        "north": {"uv": [4.5, 0, 5.5, 2], "texture": "#0"},
+        "south": {"uv": [3.5, 0, 4.5, 2], "texture": "#0"},
+        "west": {"uv": [6.5, 0, 7.5, 2], "texture": "#0"},
+        "east": {"uv": [5.5, 0, 6.5, 2], "texture": "#0"},
+        "up": {"uv": [10.5, 0, 11.5, 1], "texture": "#0"},
+        "down": {"uv": [10.5, 0, 11.5, 1], "texture": "#0"}
+      }
+    },
+    {
+      "name": "collet",
+      "from": [6.5, 7, 6.5],
+      "to": [9.5, 8, 9.5],
+      "faces": {
+        "north": {"uv": [13.5, 0, 15, 0.5], "texture": "#0"},
+        "south": {"uv": [13.5, 0, 15, 0.5], "texture": "#0"},
+        "west": {"uv": [14.5, 1, 16, 1.5], "texture": "#0"},
+        "east": {"uv": [14.5, 1, 16, 1.5], "texture": "#0"},
+        "up": {"uv": [7.5, 0, 9, 1.5], "texture": "#0"},
+        "down": {"uv": [7.5, 0, 9, 1.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "tige",
+      "from": [7, 8, 7],
+      "to": [9, 19, 9],
+      "faces": {
+        "north": {"uv": [0, 0, 1, 5.5], "texture": "#0"},
+        "south": {"uv": [0, 0, 1, 5.5], "texture": "#0"},
+        "west": {"uv": [0, 0, 1, 5.5], "texture": "#0"},
+        "east": {"uv": [1, 0, 2, 5.5], "texture": "#0"},
+        "up": {"uv": [13.5, 1, 14.5, 2], "texture": "#0"}
+      }
+    },
+    {
+      "name": "bague",
+      "from": [6.5, 9, 6.5],
+      "to": [9.5, 10, 9.5],
+      "faces": {
+        "north": {"uv": [0.5, 1, 2, 1.5], "texture": "#0"},
+        "south": {"uv": [0.5, 1, 2, 1.5], "texture": "#0"},
+        "west": {"uv": [0.5, 1, 2, 1.5], "texture": "#0"},
+        "east": {"uv": [0.5, 1, 2, 1.5], "texture": "#0"},
+        "up": {"uv": [9, 0, 10.5, 1.5], "texture": "#0"},
+        "down": {"uv": [9, 0, 10.5, 1.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "croix_bras",
+      "from": [9, 14, 7.5],
+      "to": [15, 16, 8.5],
+      "faces": {
+        "north": {"uv": [7.5, 1.5, 10.5, 2.5], "texture": "#0"},
+        "south": {"uv": [3.5, 2, 6.5, 3], "texture": "#0"},
+        "east": {"uv": [3, 0.5, 3.5, 1.5], "texture": "#0"},
+        "up": {"uv": [9.5, 2.5, 12.5, 3], "texture": "#0"},
+        "down": {"uv": [9.5, 2.5, 12.5, 3], "texture": "#0"}
+      }
+    },
+    {
+      "name": "croix_montant_haut",
+      "from": [11, 16, 7.5],
+      "to": [13, 18, 8.5],
+      "faces": {
+        "north": {"uv": [0, 0, 1, 1], "texture": "#0"},
+        "south": {"uv": [0, 0, 1, 1], "texture": "#0"},
+        "west": {"uv": [0.5, 0, 1, 1], "texture": "#0"},
+        "east": {"uv": [0.5, 0, 1, 1], "texture": "#0"},
+        "up": {"uv": [14.5, 1.5, 15.5, 2], "texture": "#0"}
+      }
+    },
+    {
+      "name": "croix_montant_bas",
+      "from": [11, 9, 7.5],
+      "to": [13, 14, 8.5],
+      "faces": {
+        "north": {"uv": [2, 0, 3, 2.5], "texture": "#0"},
+        "south": {"uv": [2, 0, 3, 2.5], "texture": "#0"},
+        "west": {"uv": [3, 0, 3.5, 2.5], "texture": "#0"},
+        "east": {"uv": [3, 0, 3.5, 2.5], "texture": "#0"},
+        "down": {"uv": [14.5, 1.5, 15.5, 2], "texture": "#0"}
+      }
+    },
+    {
+      "name": "ame",
+      "from": [11.5, 14.5, 7],
+      "to": [12.5, 15.5, 9],
+      "shade": false,
+      "faces": {
+        "north": {"uv": [15.5, 1.5, 16, 2], "texture": "#0"},
+        "south": {"uv": [15.5, 1.5, 16, 2], "texture": "#0"},
+        "west": {"uv": [6.5, 2, 7.5, 2.5], "texture": "#0"},
+        "east": {"uv": [6.5, 2, 7.5, 2.5], "texture": "#0"},
+        "up": {"uv": [15.5, 0, 16, 1], "texture": "#0"},
+        "down": {"uv": [15.5, 0, 16, 1], "texture": "#0"}
+      }
+    }
+  ],
+  "display": {
+    "gui": {"rotation": [20, -25, -45], "translation": [-1, -1, 0], "scale": [0.86, 0.86, 0.86]},
+    "ground": {"rotation": [0, 0, -45], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+    "fixed": {"rotation": [0, 180, 45], "translation": [0, 0, 0], "scale": [0.85, 0.85, 0.85]},
+    "thirdperson_righthand": {"rotation": [0, -90, 10], "translation": [0, 4, 0.5], "scale": [0.85, 0.85, 0.85]},
+    "thirdperson_lefthand": {"rotation": [0, 90, -10], "translation": [0, 4, 0.5], "scale": [0.85, 0.85, 0.85]},
+    "firstperson_righthand": {"rotation": [-22, -18, 24], "translation": [-2.2, 4.2, 0], "scale": [0.55, 0.55, 0.55]},
+    "firstperson_lefthand": {"rotation": [-22, -18, 24], "translation": [-2.2, 4.2, 0], "scale": [0.55, 0.55, 0.55]}
+  },
+  "groups": [
+    {"name": "anneau", "origin": [8, 8, 8], "color": 0, "children": [0, 1, 2, 3, 4, 5]},
+    {"name": "tige", "origin": [8, 8, 8], "color": 1, "children": [6, 7, 8]},
+    {"name": "panneton", "origin": [8, 8, 8], "color": 2, "children": [9, 10, 11, 12]}
+  ]
 }

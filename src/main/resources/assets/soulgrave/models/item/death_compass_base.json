@@ -1,0 +1,14 @@
+{
+  "credit": "Soulgrave - création originale",
+  "gui_light": "front",
+  "textures": {"0": "soulgrave:item/death_compass", "1": "soulgrave:item/death_compass_b", "particle": "soulgrave:item/death_compass"},
+  "display": {
+    "gui": {"rotation": [15, -18, 0], "translation": [0, -0.5, 0], "scale": [0.93, 0.93, 0.93]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+    "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+    "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.55, 0.55, 0.55]},
+    "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.55, 0.55, 0.55]},
+    "firstperson_righthand": {"rotation": [-35, -12, 0], "translation": [-1.5, 5, 0], "scale": [0.55, 0.55, 0.55]},
+    "firstperson_lefthand": {"rotation": [-35, -12, 0], "translation": [-1.5, 5, 0], "scale": [0.55, 0.55, 0.55]}
+  }
+}

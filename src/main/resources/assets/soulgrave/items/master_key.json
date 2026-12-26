@@ -1,6 +1,3 @@
 {
-  "model": {
-    "type": "minecraft:model",
-    "model": "soulgrave:item/master_key"
-  }
+  "model": {"type": "minecraft:model", "model": "soulgrave:item/master_key"}
 }
